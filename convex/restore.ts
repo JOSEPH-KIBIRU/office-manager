@@ -121,6 +121,7 @@ const RESTORE_ORDER = [
   "lcmsFindings",
   "lcmsActions",
   "lcmsEvents",
+  "moduleSubscriptions",
 ] as const;
 
 /** Blobs that cannot be restored (only URLs were exported) — skip them. */

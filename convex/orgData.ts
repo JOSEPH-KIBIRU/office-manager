@@ -68,6 +68,8 @@ export const ORG_TABLES = [
   "lcmsFindings",
   "lcmsActions",
   "lcmsEvents",
+  // Add-on billing record must not be orphaned when a company is purged.
+  "moduleSubscriptions",
 ] as const;
 
 /** Tables without a `by_org` index — scanned and filtered in memory. */
