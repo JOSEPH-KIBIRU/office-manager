@@ -127,7 +127,9 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Legal & Compliance",
     items: [
-      { href: "/lcms", label: "Compliance", icon: "⚖️", roles: ["admin", "secretary", "manager", "employee"], module: "lcms" },
+      // No role fallback: LCMS is opt-in and must never flash for tenants
+      // while the effective module list is loading.
+      { href: "/lcms", label: "Compliance", icon: "⚖️", roles: [], module: "lcms" },
     ],
   },
   {

@@ -40,6 +40,14 @@ const MODULE: Record<string, string> = {
   departments: "lcms-settings",
 };
 
+// Read-only reference lists are needed by multiple LCMS areas (for example a
+// licence officer choosing an owner). Mutations still require settings access.
+const READ_MODULE: Record<string, string> = {
+  ...MODULE,
+  people: "lcms",
+  departments: "lcms",
+};
+
 const LABELS: Record<string, string> = {
   licences: "licence",
   policies: "policy",
@@ -52,8 +60,8 @@ const LABELS: Record<string, string> = {
   departments: "department",
 };
 
-async function guard(resource: string) {
-  const moduleKey = MODULE[resource];
+async function guard(resource: string, read = false) {
+  const moduleKey = (read ? READ_MODULE : MODULE)[resource];
   if (!moduleKey) throw new Error("Unknown LCMS resource");
   return requireLcmsPermission(moduleKey);
 }
@@ -63,7 +71,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ resource: 
     const { resource } = await ctx.params;
     const fn = LIST[resource];
     if (!fn) throw new Error("Unknown LCMS resource");
-    const session = await guard(resource);
+    const session = await guard(resource, true);
     try {
       const rows = await cx().query((api.lcms as any)[fn], {
         secret: secret(),

@@ -10,6 +10,7 @@ interface Overview {
   audits: { total: number; open: number };
   findings: { total: number; open: number; overdue: number };
   actions: { total: number; open: number };
+  activity: Array<{ id: string; actor: string; summary: string; createdAt: number }>;
 }
 
 const LINKS: Array<{ key: string; label: string; href: string }> = [
@@ -106,6 +107,25 @@ export default function LcmsOverview() {
           </p>
         </div>
 
+        <div className="card p-5">
+          <h2 className="text-sm font-semibold text-slate-900">Recent compliance activity</h2>
+          <ul className="mt-3 divide-y divide-slate-100">
+            {(data.activity ?? []).map((a) => (
+              <li key={a.id} className="py-2">
+                <p className="text-sm text-slate-700">{a.summary}</p>
+                <p className="text-xs text-slate-500">
+                  {a.actor} · {new Date(a.createdAt).toLocaleDateString("en-GB")}
+                </p>
+              </li>
+            ))}
+            {(data.activity ?? []).length === 0 && (
+              <li className="py-2 text-sm text-slate-500">No compliance activity yet.</li>
+            )}
+          </ul>
+        </div>
+      </div>
+
+      <div>
         <div className="card p-5">
           <h2 className="text-sm font-semibold text-slate-900">Quick actions</h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">

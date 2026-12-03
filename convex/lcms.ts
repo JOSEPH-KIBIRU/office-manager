@@ -108,13 +108,14 @@ export const overview = query({
     await actor(ctx, args.orgId, args.actorId);
     const today = new Date().toISOString().slice(0, 10);
     const soon = new Date(Date.now() + 30 * DAY).toISOString().slice(0, 10);
-    const [licences, policies, items, audits, findings, actions] = await Promise.all([
+    const [licences, policies, items, audits, findings, actions, logs] = await Promise.all([
       ctx.db.query("lcmsLicences").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
       ctx.db.query("lcmsPolicies").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
       ctx.db.query("lcmsComplianceItems").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
       ctx.db.query("lcmsAudits").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
       ctx.db.query("lcmsFindings").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
       ctx.db.query("lcmsActions").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
+      ctx.db.query("auditLogs").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
     ]);
     const live = (x: any) => !x.deletedAt;
     const lic = licences.filter(live);
@@ -152,6 +153,16 @@ export const overview = query({
         total: actions.length,
         open: actions.filter((x: any) => x.status !== "completed" && x.status !== "verified").length,
       },
+      activity: logs
+        .filter((l) => l.module === "lcms")
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, 8)
+        .map((l) => ({
+          id: l._id,
+          actor: l.actorName,
+          summary: l.summary,
+          createdAt: l.createdAt,
+        })),
     };
   },
 });

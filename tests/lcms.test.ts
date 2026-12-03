@@ -158,6 +158,11 @@ describe("LCMS tenant isolation and core records", () => {
       orgId: orgA,
     });
     expect(sub?.status).toBe("active");
+    const all = await t.query(api.moduleSubscriptions.listAll, {
+      secret: SECRET,
+      superAdminId: superAdmin,
+    });
+    expect(all.map((s: any) => s.orgId)).toContain(orgA);
     await t.mutation(api.moduleSubscriptions.cancel, {
       secret: SECRET,
       superAdminId: superAdmin,
