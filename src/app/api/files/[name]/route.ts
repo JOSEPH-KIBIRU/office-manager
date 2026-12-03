@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
-import { requireUser } from "@/lib/auth";
+import { requireAuthenticatedUser } from "@/lib/auth";
 import { cx, secret, api } from "@/lib/convex";
 import { requireFileKindAccess } from "@/lib/fileAccess";
 
@@ -18,7 +18,7 @@ const MIME: Record<string, string> = {
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ name: string }> }) {
   let session;
   try {
-    session = await requireUser();
+    session = await requireAuthenticatedUser();
   } catch {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }

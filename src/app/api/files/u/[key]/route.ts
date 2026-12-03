@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
+import { requireAuthenticatedUser } from "@/lib/auth";
 import { cx, secret, api } from "@/lib/convex";
 import { privateUploadThingAclEnabled, signedUploadThingUrl } from "@/lib/uploadthingServer";
 import { INLINE_MIME, safeMime } from "@/lib/mime";
@@ -23,7 +23,7 @@ function safeFileName(name: string | null | undefined): string {
 export async function GET(req: NextRequest, ctx: { params: Promise<{ key: string }> }) {
   let session;
   try {
-    session = await requireUser();
+    session = await requireAuthenticatedUser();
   } catch {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }

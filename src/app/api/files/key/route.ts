@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
+import { requireAuthenticatedUser } from "@/lib/auth";
 import { cx, secret, api } from "@/lib/convex";
 import { decryptToken } from "@/lib/email/crypto";
 import { uploadThingProxyPath } from "@/lib/fileUrls";
@@ -15,7 +15,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export async function GET(req: NextRequest) {
   let session;
   try {
-    session = await requireUser();
+    session = await requireAuthenticatedUser();
   } catch {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401, headers: NO_STORE });
   }
