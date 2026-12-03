@@ -51,6 +51,7 @@ import type * as management from "../management.js";
 import type * as meetings from "../meetings.js";
 import type * as migration from "../migration.js";
 import type * as minutes from "../minutes.js";
+import type * as moduleKeys from "../moduleKeys.js";
 import type * as moduleSubscriptions from "../moduleSubscriptions.js";
 import type * as notifications from "../notifications.js";
 import type * as onboarding from "../onboarding.js";
@@ -129,6 +130,7 @@ declare const fullApi: ApiFromModules<{
   meetings: typeof meetings;
   migration: typeof migration;
   minutes: typeof minutes;
+  moduleKeys: typeof moduleKeys;
   moduleSubscriptions: typeof moduleSubscriptions;
   notifications: typeof notifications;
   onboarding: typeof onboarding;

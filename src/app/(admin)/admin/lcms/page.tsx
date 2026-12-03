@@ -36,7 +36,7 @@ export default function AdminLcmsPage() {
   }
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function act(action: "set" | "trial" | "paid" | "cancel") {
+  async function act(action: "set" | "trial" | "paid" | "cancel" | "sync") {
     if (!orgId) return;
     setBusy(true);
     setError(null);
@@ -71,6 +71,7 @@ export default function AdminLcmsPage() {
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" className="btn-primary" disabled={busy} onClick={() => act("set")}>Save subscription</button>
+          <button type="button" className="btn-secondary" disabled={busy} onClick={() => act("sync")}>Sync module access</button>
           <button type="button" className="btn-secondary" disabled={busy} onClick={() => act("trial")}>Start 30-day trial</button>
           <button type="button" className="btn-secondary" disabled={busy} onClick={() => act("paid")}>Mark paid</button>
           <button type="button" className="btn-secondary text-red-600" disabled={busy} onClick={() => act("cancel")}>Cancel</button>
@@ -82,8 +83,9 @@ export default function AdminLcmsPage() {
           </p>
         )}
         <p className="mt-3 text-xs text-slate-500">
-          The company must also have the LCMS module keys enabled under Modules &amp; features, and the
-          user must have an LCMS role grant.
+          Saving a subscription also adds the LCMS module keys to the company’s module cap. Existing
+          users may need to refresh or sign in again before the sidebar updates. Role grants are
+          managed separately under Roles &amp; permissions.
         </p>
       </div>
 

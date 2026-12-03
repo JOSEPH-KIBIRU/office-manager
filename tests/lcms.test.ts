@@ -163,6 +163,15 @@ describe("LCMS tenant isolation and core records", () => {
       superAdminId: superAdmin,
     });
     expect(all.map((s: any) => s.orgId)).toContain(orgA);
+    const enabled = await t.run((ctx) => ctx.db.get(orgA));
+    expect(enabled?.enabledModules).toContain("lcms");
+    expect(enabled?.enabledModules).toContain("dashboard");
+    const repaired = await t.mutation(api.moduleSubscriptions.ensureModuleAccess, {
+      secret: SECRET,
+      superAdminId: superAdmin,
+      orgId: orgA,
+    });
+    expect(repaired.enabledModules).toContain("lcms");
     await t.mutation(api.moduleSubscriptions.cancel, {
       secret: SECRET,
       superAdminId: superAdmin,

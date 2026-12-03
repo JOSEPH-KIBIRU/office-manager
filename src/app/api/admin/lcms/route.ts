@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     const session = await requireUser(["super_admin"]);
     const body = await readJson<{
       orgId?: string;
-      action?: "set" | "trial" | "paid" | "cancel";
+      action?: "set" | "trial" | "paid" | "cancel" | "sync";
       plan?: string;
       status?: "trial" | "active" | "past_due" | "canceled";
       trialEndsAt?: number | null;
@@ -44,7 +44,14 @@ export async function POST(req: NextRequest) {
     try {
       let result: unknown;
       let summary: string;
-      if (body.action === "trial") {
+      if (body.action === "sync") {
+        result = await cx().mutation(api.moduleSubscriptions.ensureModuleAccess, {
+          secret: secret(),
+          superAdminId: session.id as never,
+          orgId: body.orgId as never,
+        });
+        summary = "Synchronised LCMS module access";
+      } else if (body.action === "trial") {
         result = await cx().mutation(api.moduleSubscriptions.startTrial, {
           secret: secret(),
           superAdminId: session.id as never,

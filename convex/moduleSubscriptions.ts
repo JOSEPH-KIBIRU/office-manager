@@ -2,6 +2,7 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { assertSecret, tsNow } from "./lib";
 import { assertSuperAdmin } from "./superadmin";
+import { CORE_MODULE_KEYS, LCMS_MODULE_KEYS } from "./moduleKeys";
 
 const LCMS = "lcms";
 const STATUS = v.union(
@@ -10,6 +11,16 @@ const STATUS = v.union(
   v.literal("past_due"),
   v.literal("canceled")
 );
+
+/** Preserve the tenant's existing cap and add the LCMS keys. */
+async function enableLcmsModules(ctx: any, org: any) {
+  const current = Array.isArray(org.enabledModules) ? org.enabledModules : [...CORE_MODULE_KEYS];
+  const next = Array.from(new Set([...current, ...LCMS_MODULE_KEYS]));
+  if (!Array.isArray(org.enabledModules) || next.length !== org.enabledModules.length) {
+    await ctx.db.patch(org._id, { enabledModules: next });
+  }
+  return next;
+}
 
 async function find(ctx: any, orgId: string, moduleKey = LCMS) {
   return ctx.db
@@ -87,6 +98,7 @@ export const setForOrg = mutation({
       seats: args.seats ?? undefined,
       updatedAt: now,
     };
+    await enableLcmsModules(ctx, org);
     if (existing) {
       await ctx.db.patch(existing._id, patch);
       return { id: existing._id, ...patch };
@@ -116,6 +128,7 @@ export const startTrial = mutation({
     if (!org || org.slug === "__platform") throw new Error("Company not found");
     const now = tsNow();
     const trialEndsAt = now + Math.min(Math.max(args.days ?? 30, 1), 365) * 86_400_000;
+    await enableLcmsModules(ctx, org);
     const existing = await find(ctx, args.orgId);
     if (existing) {
       await ctx.db.patch(existing._id, {
@@ -154,6 +167,8 @@ export const markPaid = mutation({
   handler: async (ctx, args) => {
     assertSecret(args.secret);
     await assertSuperAdmin(ctx, args.superAdminId);
+    const org = await ctx.db.get(args.orgId);
+    if (org) await enableLcmsModules(ctx, org);
     const sub = await find(ctx, args.orgId);
     if (!sub) throw new Error("LCMS subscription not found");
     const now = tsNow();
@@ -169,6 +184,23 @@ export const markPaid = mutation({
       updatedAt: now,
     });
     return { orgId: args.orgId, currentPeriodEnd };
+  },
+});
+
+/** One-off/ops repair: ensure an LCMS subscriber has the module keys. */
+export const ensureModuleAccess = mutation({
+  args: {
+    secret: v.string(),
+    superAdminId: v.id("users"),
+    orgId: v.id("organizations"),
+  },
+  handler: async (ctx, args) => {
+    assertSecret(args.secret);
+    await assertSuperAdmin(ctx, args.superAdminId);
+    const org = await ctx.db.get(args.orgId);
+    if (!org) throw new Error("Company not found");
+    const enabledModules = await enableLcmsModules(ctx, org);
+    return { orgId: args.orgId, enabledModules };
   },
 });
 
