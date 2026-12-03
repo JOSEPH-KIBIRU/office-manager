@@ -7,6 +7,7 @@ import { cx, secret, api } from "./convex";
 import {
   resolveRolePermissions,
   CORE_MODULE_KEYS,
+  LCMS_MODULE_KEYS,
   ORG_ROLES,
   type OrgRole,
 } from "./permissions";
@@ -34,11 +35,43 @@ function capByEnabled(base: string[], enabled: string[] | null): string[] {
  * Effective grants for display (sidebar, config page): the role's defaults (or
  * saved grants) intersected with the platform feature cap.
  */
+async function hasUsableLcmsSubscription(orgId: string): Promise<boolean> {
+  try {
+    const sub = (await cx().query(api.moduleSubscriptions.getForOrg, {
+      secret: secret(),
+      orgId: orgId as never,
+    })) as {
+      status: string;
+      trialEndsAt?: number | null;
+      currentPeriodEnd?: number | null;
+    } | null;
+    if (!sub) return false;
+    if (sub.status === "canceled" || sub.status === "past_due") return false;
+    if (sub.status === "trial" && sub.trialEndsAt != null && sub.trialEndsAt <= Date.now()) {
+      return false;
+    }
+    if (
+      sub.status !== "trial" &&
+      sub.currentPeriodEnd != null &&
+      sub.currentPeriodEnd <= Date.now()
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function getEffectivePermissions(orgId: string, role: string): Promise<string[]> {
   const { enabled, granted } = await resolveAccess(orgId, role);
-  // A missing cap means "all pre-LCMS modules". LCMS is opt-in and only
-  // appears when the platform explicitly adds its keys to enabledModules.
-  const cap = enabled ?? CORE_MODULE_KEYS;
+  // A missing cap means "all pre-LCMS modules". An active LCMS subscription is
+  // itself an opt-in for legacy tenants that predate the module keys; an
+  // explicit cap remains authoritative and can exclude LCMS.
+  let cap: string[] = enabled ?? CORE_MODULE_KEYS;
+  if (enabled === null && (await hasUsableLcmsSubscription(orgId))) {
+    cap = [...CORE_MODULE_KEYS, ...LCMS_MODULE_KEYS];
+  }
   if (role === "admin") return [...cap];
   const base = granted ?? resolveRolePermissions(role as OrgRole, {});
   return capByEnabled(base, cap);
