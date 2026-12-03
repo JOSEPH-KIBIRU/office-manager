@@ -43,6 +43,7 @@ const UPDATE: Record<string, string> = {
   audits: "updateAudit",
   findings: "updateFinding",
   actions: "updateAction",
+  evidence: "updateEvidence",
   people: "updatePerson",
 };
 
@@ -52,6 +53,8 @@ const REMOVE: Record<string, string> = {
   documents: "deleteDocument",
   compliance: "deleteComplianceItem",
   audits: "deleteAudit",
+  evidence: "deleteEvidence",
+  responsibilities: "removeResponsibility",
   people: "deactivatePerson",
 };
 
@@ -63,6 +66,8 @@ const MODULE: Record<string, string> = {
   audits: "lcms-audits",
   findings: "lcms-audits",
   actions: "lcms-audits",
+  evidence: "lcms-documents",
+  responsibilities: "lcms-settings",
   people: "lcms-settings",
 };
 
@@ -74,8 +79,19 @@ const LABELS: Record<string, string> = {
   audits: "audit",
   findings: "finding",
   actions: "action",
+  evidence: "evidence link",
+  responsibilities: "responsibility",
   people: "responsible person",
 };
+
+const SOURCE: Record<string, string> = {
+  evidence: "lcmsEvidence",
+  responsibilities: "lcmsResponsibilities",
+};
+
+function apiRoot(resource: string) {
+  return (api as any)[SOURCE[resource] ?? "lcms"];
+}
 
 async function guard(resource: string) {
   const moduleKey = MODULE[resource];
@@ -101,7 +117,7 @@ export async function PATCH(
       await requireLcmsPermission("lcms-approve");
     }
     try {
-      await cx().mutation((api.lcms as any)[fn], {
+      await cx().mutation(apiRoot(resource)[fn], {
         ...body,
         secret: secret(),
         orgId: session.orgId as never,
@@ -132,7 +148,7 @@ export async function DELETE(
     if (!fn) throw new HttpError(400, "This LCMS record cannot be deleted");
     const session = await guard(resource);
     try {
-      await cx().mutation((api.lcms as any)[fn], {
+      await cx().mutation(apiRoot(resource)[fn], {
         secret: secret(),
         orgId: session.orgId as never,
         actorId: session.id as never,

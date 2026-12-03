@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Alert, Modal, StatusBadge, api } from "@/components/ui";
+import LcmsObligationDetail from "@/components/lcms/LcmsObligationDetail";
 
 interface Item {
   _id: string;
@@ -18,6 +19,18 @@ interface Item {
   ownerName: string | null;
   departmentName: string | null;
   assessmentCount: number;
+  obligationCode: string | null;
+  legalSource: string | null;
+  jurisdiction: string | null;
+  regulator: string | null;
+  obligationType: string | null;
+  applicability: string | null;
+  scope: string | null;
+  controlDescription: string | null;
+  evidenceRequired: string | null;
+  sourceUrl: string | null;
+  effectiveDate: string | null;
+  lastReviewedAt: number | null;
 }
 interface Person { _id: string; name: string }
 interface Dept { _id: string; name: string }
@@ -33,6 +46,18 @@ const EMPTY = {
   impact: "",
   ownerPersonId: "",
   departmentId: "",
+  obligationCode: "",
+  legalSource: "",
+  jurisdiction: "",
+  regulator: "",
+  obligationType: "",
+  applicability: "",
+  scope: "",
+  controlDescription: "",
+  evidenceRequired: "",
+  sourceUrl: "",
+  effectiveDate: "",
+  lastReviewed: "",
 };
 
 function bandClass(band: string | null) {
@@ -48,6 +73,7 @@ export default function LcmsRisks() {
   const [departments, setDepartments] = useState<Dept[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<Item | "new" | null>(null);
+  const [detail, setDetail] = useState<Item | null>(null);
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
 
@@ -83,6 +109,18 @@ export default function LcmsRisks() {
       impact: row.impact ? String(row.impact) : "",
       ownerPersonId: (row as any).ownerPersonId ?? "",
       departmentId: (row as any).departmentId ?? "",
+      obligationCode: row.obligationCode ?? "",
+      legalSource: row.legalSource ?? "",
+      jurisdiction: row.jurisdiction ?? "",
+      regulator: row.regulator ?? "",
+      obligationType: row.obligationType ?? "",
+      applicability: row.applicability ?? "",
+      scope: row.scope ?? "",
+      controlDescription: row.controlDescription ?? "",
+      evidenceRequired: row.evidenceRequired ?? "",
+      sourceUrl: row.sourceUrl ?? "",
+      effectiveDate: row.effectiveDate ?? "",
+      lastReviewed: row.lastReviewedAt ? new Date(row.lastReviewedAt).toISOString().slice(0, 10) : "",
     });
     setModal(row);
   }
@@ -102,6 +140,18 @@ export default function LcmsRisks() {
       impact: form.impact ? Number(form.impact) : undefined,
       ownerPersonId: form.ownerPersonId || undefined,
       departmentId: form.departmentId || undefined,
+      obligationCode: form.obligationCode || undefined,
+      legalSource: form.legalSource || undefined,
+      jurisdiction: form.jurisdiction || undefined,
+      regulator: form.regulator || undefined,
+      obligationType: form.obligationType || undefined,
+      applicability: form.applicability || undefined,
+      scope: form.scope || undefined,
+      controlDescription: form.controlDescription || undefined,
+      evidenceRequired: form.evidenceRequired || undefined,
+      sourceUrl: form.sourceUrl || undefined,
+      effectiveDate: form.effectiveDate || undefined,
+      lastReviewedAt: form.lastReviewed ? new Date(`${form.lastReviewed}T00:00:00Z`).getTime() : undefined,
     };
     try {
       const editing = modal !== "new" ? modal : null;
@@ -177,14 +227,15 @@ export default function LcmsRisks() {
             {rows.length === 0 && <tr><td colSpan={7} className="py-8 text-center text-sm text-slate-500">No compliance obligations yet.</td></tr>}
             {rows.map((row) => (
               <tr key={row._id}>
-                <td><p className="font-medium text-slate-800">{row.requirement}</p><p className="text-xs text-slate-500">{row.category || "Uncategorised"}</p></td>
+                <td><p className="font-medium text-slate-800">{row.requirement}</p><p className="text-xs text-slate-500">{row.obligationCode ? `${row.obligationCode} · ` : ""}{row.category || "Uncategorised"}{row.legalSource ? ` · ${row.legalSource}` : ""}</p></td>
                 <td className="text-sm text-slate-600">{row.frequency.replace("_", " ")}</td>
                 <td className="text-sm text-slate-600">{row.dueDate || "—"}</td>
                 <td className="text-sm text-slate-600">{row.ownerName || row.departmentName || "—"}</td>
                 <td><span className={`badge ${bandClass(row.band)}`}>{row.band ? `${row.band} · ${row.score}` : "Not assessed"}</span></td>
                 <td><StatusBadge status={row.status} /></td>
                 <td className="whitespace-nowrap text-right">
-                  <button type="button" className="btn-secondary btn-xs" onClick={() => assess(row)}>Assess</button>
+                  <button type="button" className="btn-secondary btn-xs" onClick={() => setDetail(row)}>View</button>
+                  <button type="button" className="btn-secondary btn-xs ml-1" onClick={() => assess(row)}>Assess</button>
                   <button type="button" className="btn-secondary btn-xs ml-1" onClick={() => openEdit(row)}>Edit</button>
                   <button type="button" className="btn-secondary btn-xs ml-1 text-red-600" onClick={() => remove(row)}>Remove</button>
                 </td>
@@ -193,6 +244,8 @@ export default function LcmsRisks() {
           </tbody>
         </table>
       </div>
+
+      {detail && <LcmsObligationDetail item={detail} onClose={() => setDetail(null)} />}
 
       {modal && (
         <Modal title={modal === "new" ? "Add compliance obligation" : "Edit compliance obligation"} onClose={() => setModal(null)} size="lg">
@@ -223,6 +276,23 @@ export default function LcmsRisks() {
                   <option value="">—</option>{departments.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
                 </select>
               </label>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Legal obligation details</p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label><span className="label">Obligation code</span><input className="input" value={form.obligationCode} onChange={(e) => setForm({ ...form, obligationCode: e.target.value })} /></label>
+                <label><span className="label">Legal source</span><input className="input" value={form.legalSource} onChange={(e) => setForm({ ...form, legalSource: e.target.value })} placeholder="Act, regulation, standard…" /></label>
+                <label><span className="label">Jurisdiction</span><input className="input" value={form.jurisdiction} onChange={(e) => setForm({ ...form, jurisdiction: e.target.value })} /></label>
+                <label><span className="label">Regulator</span><input className="input" value={form.regulator} onChange={(e) => setForm({ ...form, regulator: e.target.value })} /></label>
+                <label><span className="label">Obligation type</span><input className="input" value={form.obligationType} onChange={(e) => setForm({ ...form, obligationType: e.target.value })} /></label>
+                <label><span className="label">Applicability</span><input className="input" value={form.applicability} onChange={(e) => setForm({ ...form, applicability: e.target.value })} placeholder="All staff, finance, clinic…" /></label>
+                <label><span className="label">Scope</span><input className="input" value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })} /></label>
+                <label><span className="label">Effective date</span><input type="date" className="input" value={form.effectiveDate} onChange={(e) => setForm({ ...form, effectiveDate: e.target.value })} /></label>
+                <label><span className="label">Last reviewed</span><input type="date" className="input" value={form.lastReviewed} onChange={(e) => setForm({ ...form, lastReviewed: e.target.value })} /></label>
+                <label><span className="label">Source URL</span><input type="url" className="input" value={form.sourceUrl} onChange={(e) => setForm({ ...form, sourceUrl: e.target.value })} /></label>
+              </div>
+              <label className="mt-3 block"><span className="label">Control description</span><textarea className="input" rows={2} value={form.controlDescription} onChange={(e) => setForm({ ...form, controlDescription: e.target.value })} /></label>
+              <label className="mt-3 block"><span className="label">Evidence required</span><textarea className="input" rows={2} value={form.evidenceRequired} onChange={(e) => setForm({ ...form, evidenceRequired: e.target.value })} /></label>
             </div>
             <label><span className="label">Description</span><textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
             <div className="flex justify-end gap-2">

@@ -63,8 +63,12 @@ const FK: Record<string, string[]> = {
   lcmsRiskAssessments: ["complianceItemId", "assessedBy"],
   lcmsAudits: ["auditorPersonId", "createdBy"],
   lcmsFindings: ["auditId", "complianceItemId", "ownerPersonId", "evidenceDocumentId", "createdBy"],
-  lcmsActions: ["findingId", "ownerPersonId", "createdBy"],
+  lcmsActions: ["findingId", "obligationId", "ownerPersonId", "createdBy", "verifiedBy"],
   lcmsEvents: ["ownerPersonId", "departmentId", "createdBy"],
+  lcmsObligationDepartments: ["obligationId", "departmentId"],
+  lcmsEvidenceLinks: ["documentId", "linkedBy", "reviewedBy"],
+  lcmsResponsibilities: ["personId", "departmentId", "assignedBy"],
+  lcmsRecordHistory: ["changedBy"],
 };
 
 /** Dependency order for rebuilding (referenced tables must come first). */
@@ -121,6 +125,10 @@ const RESTORE_ORDER = [
   "lcmsFindings",
   "lcmsActions",
   "lcmsEvents",
+  "lcmsObligationDepartments",
+  "lcmsEvidenceLinks",
+  "lcmsResponsibilities",
+  "lcmsRecordHistory",
   "moduleSubscriptions",
 ] as const;
 

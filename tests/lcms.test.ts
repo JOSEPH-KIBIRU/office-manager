@@ -249,6 +249,213 @@ describe("LCMS tenant isolation and core records", () => {
     expect(detail).toBeNull();
   });
 
+  it("links evidence, assigns responsibility and records history", async () => {
+    const { t, orgA, orgB, userA, userB } = await setup();
+    const obligation = await t.mutation(api.lcms.createComplianceItem, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      requirement: "Submit annual returns",
+      obligationCode: "OBL-001",
+      legalSource: "Companies Act",
+      jurisdiction: "Kenya",
+      regulator: "Registrar of Companies",
+      frequency: "annual",
+      status: "not_assessed",
+    });
+    const doc = await t.mutation(api.lcms.createDocument, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      title: "Annual return evidence",
+      type: "evidence",
+      visibility: "org",
+    });
+    const link = await t.mutation(api.lcmsEvidence.createEvidence, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      documentId: doc,
+      entityType: "obligation",
+      entityId: obligation,
+      evidenceType: "Filing receipt",
+    });
+    await t.mutation(api.lcmsEvidence.updateEvidence, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      id: link,
+      status: "accepted",
+    });
+    const evidence = await t.query(api.lcmsEvidence.listEvidence, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      entityType: "obligation",
+      entityId: obligation,
+    });
+    expect(evidence[0].status).toBe("accepted");
+
+    const person = await t.mutation(api.lcms.createPerson, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      name: "Compliance Lead",
+    });
+    const assigned = await t.mutation(api.lcmsResponsibilities.assignResponsibility, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      entityType: "obligation",
+      entityId: obligation,
+      personId: person,
+      role: "owner",
+    });
+    const responsibilities = await t.query(api.lcmsResponsibilities.listResponsibilities, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      entityType: "obligation",
+      entityId: obligation,
+    });
+    expect(responsibilities[0].personName).toBe("Compliance Lead");
+    await t.mutation(api.lcmsResponsibilities.removeResponsibility, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      id: assigned,
+    });
+
+    const history = await t.query(api.lcmsHistory.listHistory, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      entityType: "obligation",
+      entityId: obligation,
+    });
+    expect(history.some((h: any) => h.action === "evidence.linked")).toBe(true);
+    expect(history.some((h: any) => h.action === "responsibility.assigned")).toBe(true);
+
+    const foreignDoc = await t.mutation(api.lcms.createDocument, {
+      secret: SECRET,
+      orgId: orgB,
+      actorId: userB,
+      title: "Foreign evidence",
+      type: "evidence",
+      visibility: "org",
+    });
+    await expect(
+      t.mutation(api.lcmsEvidence.createEvidence, {
+        secret: SECRET,
+        orgId: orgA,
+        actorId: userA,
+        documentId: foreignDoc,
+        entityType: "obligation",
+        entityId: obligation,
+      })
+    ).rejects.toThrow(/not found/i);
+
+    const licenceId = await licence(t, orgA, userA, "Type confusion licence");
+    await expect(
+      t.mutation(api.lcmsEvidence.createEvidence, {
+        secret: SECRET,
+        orgId: orgA,
+        actorId: userA,
+        documentId: doc,
+        entityType: "obligation",
+        entityId: licenceId,
+      })
+    ).rejects.toThrow(/not found/i);
+
+    const foreignPerson = await t.mutation(api.lcms.createPerson, {
+      secret: SECRET,
+      orgId: orgB,
+      actorId: userB,
+      name: "Foreign owner",
+    });
+    await expect(
+      t.mutation(api.lcmsResponsibilities.assignResponsibility, {
+        secret: SECRET,
+        orgId: orgA,
+        actorId: userA,
+        entityType: "obligation",
+        entityId: obligation,
+        personId: foreignPerson,
+        role: "owner",
+      })
+    ).rejects.toThrow(/not found/i);
+  });
+
+  it("hides restricted documents from evidence for non-admin users", async () => {
+    const { t, orgA, userA } = await setup();
+    const now = Date.now();
+    const staff = await t.run((ctx) =>
+      ctx.db.insert("users", {
+        orgId: orgA,
+        name: "Staff member",
+        email: "staff@a.test",
+        passwordHash: "x",
+        role: "employee",
+        leaveBalance: 21,
+        mustChangePassword: false,
+        active: true,
+        createdAt: now,
+      })
+    );
+    const obligation = await t.mutation(api.lcms.createComplianceItem, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      requirement: "Restricted evidence obligation",
+      frequency: "annual",
+      status: "not_assessed",
+    });
+    const restricted = await t.mutation(api.lcms.createDocument, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      title: "Restricted board paper",
+      type: "evidence",
+      visibility: "restricted",
+    });
+
+    await expect(
+      t.mutation(api.lcmsEvidence.createEvidence, {
+        secret: SECRET,
+        orgId: orgA,
+        actorId: staff,
+        documentId: restricted,
+        entityType: "obligation",
+        entityId: obligation,
+      })
+    ).rejects.toThrow(/not found/i);
+
+    await t.mutation(api.lcmsEvidence.createEvidence, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      documentId: restricted,
+      entityType: "obligation",
+      entityId: obligation,
+    });
+    const staffRows = await t.query(api.lcmsEvidence.listEvidence, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: staff,
+      entityType: "obligation",
+      entityId: obligation,
+    });
+    expect(staffRows).toEqual([]);
+    const adminRows = await t.query(api.lcmsEvidence.listEvidence, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      entityType: "obligation",
+      entityId: obligation,
+    });
+    expect(adminRows).toHaveLength(1);
+  });
+
   it("stores document versions and rejects a foreign file key", async () => {
     const { t, orgA, orgB, userA } = await setup();
     const doc = await t.mutation(api.lcms.createDocument, {

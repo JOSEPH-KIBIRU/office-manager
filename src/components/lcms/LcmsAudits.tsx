@@ -31,25 +31,44 @@ interface Action {
   _id: string;
   findingId: string | null;
   findingText: string | null;
+  obligationId: string | null;
+  obligationText: string | null;
   title: string;
   dueDate: string | null;
   status: string;
+  priority: string | null;
+  actionType: string | null;
+  source: string | null;
+  evidenceRequired: boolean | null;
   ownerName: string | null;
 }
 interface Person { _id: string; name: string }
+interface ObligationOption { _id: string; requirement: string }
 
 export default function LcmsAudits() {
   const [audits, setAudits] = useState<Audit[]>([]);
   const [findings, setFindings] = useState<Finding[]>([]);
   const [actions, setActions] = useState<Action[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
+  const [obligations, setObligations] = useState<ObligationOption[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<"audit" | "finding" | "action" | null>(null);
   const [busy, setBusy] = useState(false);
 
   const [auditForm, setAuditForm] = useState({ title: "", auditType: "internal", scope: "", auditorName: "", startDate: "", endDate: "", status: "planned", overallRating: "" });
   const [findingForm, setFindingForm] = useState({ auditId: "", finding: "", severity: "medium", dueDate: "", ownerPersonId: "", status: "open" });
-  const [actionForm, setActionForm] = useState({ findingId: "", title: "", dueDate: "", ownerPersonId: "", status: "open" });
+  const [actionForm, setActionForm] = useState({
+    findingId: "",
+    obligationId: "",
+    title: "",
+    dueDate: "",
+    ownerPersonId: "",
+    status: "open",
+    priority: "normal",
+    actionType: "",
+    source: "",
+    evidenceRequired: false,
+  });
 
   async function load() {
     try {
@@ -63,6 +82,12 @@ export default function LcmsAudits() {
       setFindings(f.rows);
       setActions(ac.rows);
       setPeople(p.rows);
+      try {
+        const o = await api<{ rows: ObligationOption[] }>("/api/lcms/compliance");
+        setObligations(o.rows);
+      } catch {
+        setObligations([]);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load audits");
     }
@@ -105,7 +130,15 @@ export default function LcmsAudits() {
     try {
       await api("/api/lcms/actions", {
         method: "POST",
-        json: { ...actionForm, findingId: actionForm.findingId || undefined, dueDate: actionForm.dueDate || undefined, ownerPersonId: actionForm.ownerPersonId || undefined },
+        json: {
+          ...actionForm,
+          findingId: actionForm.findingId || undefined,
+          obligationId: actionForm.obligationId || undefined,
+          dueDate: actionForm.dueDate || undefined,
+          ownerPersonId: actionForm.ownerPersonId || undefined,
+          actionType: actionForm.actionType || undefined,
+          source: actionForm.source || undefined,
+        },
       });
       setModal(null);
       await load();
@@ -185,12 +218,13 @@ export default function LcmsAudits() {
         <div className="card overflow-x-auto">
           <h3 className="mb-3 p-4 pb-0 text-sm font-semibold text-slate-900">Corrective actions</h3>
           <table className="table-base w-full min-w-[500px]">
-            <thead><tr><th>Action</th><th>Owner</th><th>Due</th><th>Status</th><th /></tr></thead>
+            <thead><tr><th>Action</th><th>Priority</th><th>Owner</th><th>Due</th><th>Status</th><th /></tr></thead>
             <tbody>
-              {actions.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-sm text-slate-500">No actions.</td></tr>}
+              {actions.length === 0 && <tr><td colSpan={6} className="py-6 text-center text-sm text-slate-500">No actions.</td></tr>}
               {actions.map((a) => (
                 <tr key={a._id}>
-                  <td><p className="text-sm text-slate-800">{a.title}</p><p className="text-xs text-slate-500">{a.findingText || "—"}</p></td>
+                  <td><p className="text-sm text-slate-800">{a.title}</p><p className="text-xs text-slate-500">{a.obligationText || a.findingText || "—"}</p></td>
+                  <td className="text-sm capitalize text-slate-600">{a.priority || "normal"}</td>
                   <td className="text-sm text-slate-600">{a.ownerName || "—"}</td>
                   <td className="text-sm text-slate-600">{a.dueDate || "—"}</td>
                   <td><StatusBadge status={a.status} /></td>
@@ -239,13 +273,23 @@ export default function LcmsAudits() {
       {modal === "action" && (
         <Modal title="Add corrective action" onClose={() => setModal(null)}>
           <form onSubmit={saveAction} className="space-y-3">
-            <label><span className="label">Linked finding</span><select className="input" value={actionForm.findingId} onChange={(e) => setActionForm({ ...actionForm, findingId: e.target.value })}><option value="">—</option>{findings.map((f) => <option key={f._id} value={f._id}>{f.finding}</option>)}</select></label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label><span className="label">Linked finding</span><select className="input" value={actionForm.findingId} onChange={(e) => setActionForm({ ...actionForm, findingId: e.target.value })}><option value="">—</option>{findings.map((f) => <option key={f._id} value={f._id}>{f.finding}</option>)}</select></label>
+              <label><span className="label">Linked obligation</span><select className="input" value={actionForm.obligationId} onChange={(e) => setActionForm({ ...actionForm, obligationId: e.target.value })}><option value="">—</option>{obligations.map((o) => <option key={o._id} value={o._id}>{o.requirement}</option>)}</select></label>
+            </div>
             <label><span className="label">Action *</span><input className="input" required value={actionForm.title} onChange={(e) => setActionForm({ ...actionForm, title: e.target.value })} /></label>
             <div className="grid gap-3 sm:grid-cols-2">
+              <label><span className="label">Priority</span><select className="input" value={actionForm.priority} onChange={(e) => setActionForm({ ...actionForm, priority: e.target.value })}>{["low", "normal", "high", "urgent"].map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
+              <label><span className="label">Action type</span><input className="input" value={actionForm.actionType} onChange={(e) => setActionForm({ ...actionForm, actionType: e.target.value })} placeholder="Corrective, preventive, evidence…" /></label>
+              <label><span className="label">Source</span><input className="input" value={actionForm.source} onChange={(e) => setActionForm({ ...actionForm, source: e.target.value })} placeholder="Audit, self-assessment, regulator…" /></label>
               <label><span className="label">Due date</span><input type="date" className="input" value={actionForm.dueDate} onChange={(e) => setActionForm({ ...actionForm, dueDate: e.target.value })} /></label>
               <label><span className="label">Owner</span><select className="input" value={actionForm.ownerPersonId} onChange={(e) => setActionForm({ ...actionForm, ownerPersonId: e.target.value })}><option value="">—</option>{people.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}</select></label>
               <label><span className="label">Status</span><select className="input" value={actionForm.status} onChange={(e) => setActionForm({ ...actionForm, status: e.target.value })}>{["open", "in_progress", "completed", "verified"].map((x) => <option key={x} value={x}>{x.replace("_", " ")}</option>)}</select></label>
             </div>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input type="checkbox" checked={actionForm.evidenceRequired} onChange={(e) => setActionForm({ ...actionForm, evidenceRequired: e.target.checked })} className="h-4 w-4 accent-indigo-600" />
+              Evidence required for closure
+            </label>
             <div className="flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={() => setModal(null)}>Cancel</button><button type="submit" className="btn-primary" disabled={busy}>Save</button></div>
           </form>
         </Modal>

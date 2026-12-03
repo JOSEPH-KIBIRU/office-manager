@@ -1,6 +1,7 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { assertSecret, requireMember, requireOrg, tsNow } from "./lib";
+import { recordLcmsHistory } from "./lcmsHistory";
 
 const DAY = 86_400_000;
 
@@ -865,6 +866,19 @@ export const createComplianceItem = mutation({
     status: complianceStatus,
     likelihood: v.optional(v.number()),
     impact: v.optional(v.number()),
+    obligationCode: v.optional(v.string()),
+    legalSource: v.optional(v.string()),
+    jurisdiction: v.optional(v.string()),
+    regulator: v.optional(v.string()),
+    obligationType: v.optional(v.string()),
+    applicability: v.optional(v.string()),
+    scope: v.optional(v.string()),
+    controlDescription: v.optional(v.string()),
+    evidenceRequired: v.optional(v.string()),
+    sourceDocumentId: v.optional(v.id("lcmsDocuments")),
+    sourceUrl: v.optional(v.string()),
+    effectiveDate: v.optional(v.string()),
+    lastReviewedAt: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     assertSecret(args.secret);
@@ -872,9 +886,10 @@ export const createComplianceItem = mutation({
     if (!args.requirement.trim()) throw new Error("Compliance requirement is required");
     await tenantRef(ctx, args.orgId, args.departmentId, "Department");
     await tenantRef(ctx, args.orgId, args.ownerPersonId, "Responsible person");
+    await tenantRef(ctx, args.orgId, args.sourceDocumentId, "Source document");
     const r = risk(args.likelihood, args.impact);
     const now = tsNow();
-    return ctx.db.insert("lcmsComplianceItems", {
+    const id = await ctx.db.insert("lcmsComplianceItems", {
       orgId: args.orgId,
       requirement: args.requirement.trim(),
       description: args.description?.trim() || undefined,
@@ -889,10 +904,34 @@ export const createComplianceItem = mutation({
       impact: r.impact,
       score: r.score,
       band: r.band,
+      obligationCode: args.obligationCode?.trim() || undefined,
+      legalSource: args.legalSource?.trim() || undefined,
+      jurisdiction: args.jurisdiction?.trim() || undefined,
+      regulator: args.regulator?.trim() || undefined,
+      obligationType: args.obligationType?.trim() || undefined,
+      applicability: args.applicability?.trim() || undefined,
+      scope: args.scope?.trim() || undefined,
+      controlDescription: args.controlDescription?.trim() || undefined,
+      evidenceRequired: args.evidenceRequired?.trim() || undefined,
+      sourceDocumentId: args.sourceDocumentId,
+      sourceUrl: args.sourceUrl?.trim() || undefined,
+      effectiveDate: args.effectiveDate || undefined,
+      lastReviewedAt: args.lastReviewedAt,
       createdBy: args.actorId,
       createdAt: now,
       updatedAt: now,
     });
+    await recordLcmsHistory(
+      ctx,
+      args.orgId,
+      "obligation",
+      id,
+      "obligation.created",
+      args.actorId,
+      undefined,
+      { requirement: args.requirement.trim(), obligationCode: args.obligationCode ?? null }
+    );
+    return id;
   },
 });
 
@@ -913,6 +952,19 @@ export const updateComplianceItem = mutation({
     status: v.optional(complianceStatus),
     likelihood: v.optional(v.union(v.number(), v.null())),
     impact: v.optional(v.union(v.number(), v.null())),
+    obligationCode: v.optional(v.union(v.string(), v.null())),
+    legalSource: v.optional(v.union(v.string(), v.null())),
+    jurisdiction: v.optional(v.union(v.string(), v.null())),
+    regulator: v.optional(v.union(v.string(), v.null())),
+    obligationType: v.optional(v.union(v.string(), v.null())),
+    applicability: v.optional(v.union(v.string(), v.null())),
+    scope: v.optional(v.union(v.string(), v.null())),
+    controlDescription: v.optional(v.union(v.string(), v.null())),
+    evidenceRequired: v.optional(v.union(v.string(), v.null())),
+    sourceDocumentId: v.optional(v.union(v.id("lcmsDocuments"), v.null())),
+    sourceUrl: v.optional(v.union(v.string(), v.null())),
+    effectiveDate: v.optional(v.union(v.string(), v.null())),
+    lastReviewedAt: v.optional(v.union(v.number(), v.null())),
   },
   handler: async (ctx, args) => {
     assertSecret(args.secret);
@@ -921,6 +973,7 @@ export const updateComplianceItem = mutation({
     if (!row || row.orgId !== args.orgId || row.deletedAt) throw new Error("Compliance item not found");
     await tenantRef(ctx, args.orgId, args.departmentId, "Department");
     await tenantRef(ctx, args.orgId, args.ownerPersonId, "Responsible person");
+    await tenantRef(ctx, args.orgId, args.sourceDocumentId, "Source document");
     const patch: Record<string, unknown> = { updatedAt: tsNow() };
     if (args.requirement !== undefined) patch.requirement = args.requirement.trim();
     if (args.description !== undefined) patch.description = args.description.trim() || undefined;
@@ -931,6 +984,25 @@ export const updateComplianceItem = mutation({
     if (args.dueDate !== undefined) patch.dueDate = args.dueDate || undefined;
     if (args.nextReviewDate !== undefined) patch.nextReviewDate = args.nextReviewDate || undefined;
     if (args.status !== undefined) patch.status = args.status;
+    const textFields = [
+      "obligationCode",
+      "legalSource",
+      "jurisdiction",
+      "regulator",
+      "obligationType",
+      "applicability",
+      "scope",
+      "controlDescription",
+      "evidenceRequired",
+      "sourceUrl",
+    ] as const;
+    for (const key of textFields) {
+      const value = (args as any)[key];
+      if (value !== undefined) patch[key] = typeof value === "string" ? value.trim() || undefined : value;
+    }
+    if (args.sourceDocumentId !== undefined) patch.sourceDocumentId = args.sourceDocumentId ?? undefined;
+    if (args.effectiveDate !== undefined) patch.effectiveDate = args.effectiveDate || undefined;
+    if (args.lastReviewedAt !== undefined) patch.lastReviewedAt = args.lastReviewedAt ?? undefined;
     if (args.likelihood !== undefined || args.impact !== undefined) {
       const r = risk(
         args.likelihood === null ? undefined : args.likelihood ?? row.likelihood,
@@ -942,6 +1014,16 @@ export const updateComplianceItem = mutation({
       patch.band = r.band;
     }
     await ctx.db.patch(args.id, patch);
+    await recordLcmsHistory(
+      ctx,
+      args.orgId,
+      "obligation",
+      args.id,
+      "obligation.updated",
+      args.actorId,
+      { requirement: row.requirement, status: row.status, score: row.score ?? null },
+      patch
+    );
     return true;
   },
 });
@@ -954,6 +1036,16 @@ export const deleteComplianceItem = mutation({
     const row = await ctx.db.get(args.id);
     if (!row || row.orgId !== args.orgId) throw new Error("Compliance item not found");
     await ctx.db.patch(args.id, { deletedAt: tsNow(), updatedAt: tsNow() });
+    await recordLcmsHistory(
+      ctx,
+      args.orgId,
+      "obligation",
+      args.id,
+      "obligation.deleted",
+      args.actorId,
+      { requirement: row.requirement, obligationCode: row.obligationCode ?? null },
+      undefined
+    );
     return true;
   },
 });
@@ -1210,18 +1302,21 @@ export const listActions = query({
   handler: async (ctx, args) => {
     assertSecret(args.secret);
     await actor(ctx, args.orgId, args.actorId);
-    const [rows, people, findings] = await Promise.all([
+    const [rows, people, findings, obligations] = await Promise.all([
       ctx.db.query("lcmsActions").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
       peopleMap(ctx, args.orgId),
       ctx.db.query("lcmsFindings").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
+      ctx.db.query("lcmsComplianceItems").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
     ]);
     const findingNames = new Map(findings.map((f: any) => [f._id as string, f.finding] as const));
+    const obligationNames = new Map(obligations.map((o: any) => [o._id as string, o.requirement] as const));
     return rows
       .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"))
       .map((r) => ({
         ...r,
         ownerName: personName(people, r.ownerPersonId),
         findingText: r.findingId ? findingNames.get(r.findingId as string) ?? null : null,
+        obligationText: r.obligationId ? obligationNames.get(r.obligationId as string) ?? null : null,
       }));
   },
 });
@@ -1232,9 +1327,14 @@ export const createAction = mutation({
     orgId: v.id("organizations"),
     actorId: v.id("users"),
     findingId: v.optional(v.id("lcmsFindings")),
+    obligationId: v.optional(v.id("lcmsComplianceItems")),
     title: v.string(),
     description: v.optional(v.string()),
     ownerPersonId: v.optional(v.id("lcmsPeople")),
+    priority: v.optional(v.union(v.literal("low"), v.literal("normal"), v.literal("high"), v.literal("urgent"))),
+    actionType: v.optional(v.string()),
+    source: v.optional(v.string()),
+    evidenceRequired: v.optional(v.boolean()),
     dueDate: v.optional(v.string()),
     status: actionStatus,
   },
@@ -1243,20 +1343,37 @@ export const createAction = mutation({
     await actor(ctx, args.orgId, args.actorId);
     if (!args.title.trim()) throw new Error("Action title is required");
     await tenantRef(ctx, args.orgId, args.findingId, "Finding");
+    await tenantRef(ctx, args.orgId, args.obligationId, "Obligation");
     await tenantRef(ctx, args.orgId, args.ownerPersonId, "Responsible person");
     const now = tsNow();
-    return ctx.db.insert("lcmsActions", {
+    const id = await ctx.db.insert("lcmsActions", {
       orgId: args.orgId,
       findingId: args.findingId,
+      obligationId: args.obligationId,
       title: args.title.trim(),
       description: args.description?.trim() || undefined,
       ownerPersonId: args.ownerPersonId,
+      priority: args.priority,
+      actionType: args.actionType?.trim() || undefined,
+      source: args.source?.trim() || undefined,
+      evidenceRequired: args.evidenceRequired,
       dueDate: args.dueDate || undefined,
       status: args.status,
       createdBy: args.actorId,
       createdAt: now,
       updatedAt: now,
     });
+    await recordLcmsHistory(
+      ctx,
+      args.orgId,
+      "action",
+      id,
+      "action.created",
+      args.actorId,
+      undefined,
+      { title: args.title.trim(), obligationId: args.obligationId ?? null, priority: args.priority ?? null }
+    );
+    return id;
   },
 });
 
@@ -1268,7 +1385,12 @@ export const updateAction = mutation({
     id: v.id("lcmsActions"),
     title: v.optional(v.string()),
     description: v.optional(v.string()),
+    obligationId: v.optional(v.union(v.id("lcmsComplianceItems"), v.null())),
     ownerPersonId: v.optional(v.union(v.id("lcmsPeople"), v.null())),
+    priority: v.optional(v.union(v.literal("low"), v.literal("normal"), v.literal("high"), v.literal("urgent"))),
+    actionType: v.optional(v.string()),
+    source: v.optional(v.string()),
+    evidenceRequired: v.optional(v.boolean()),
     dueDate: v.optional(v.union(v.string(), v.null())),
     status: v.optional(actionStatus),
   },
@@ -1277,17 +1399,37 @@ export const updateAction = mutation({
     await actor(ctx, args.orgId, args.actorId);
     const row = await ctx.db.get(args.id);
     if (!row || row.orgId !== args.orgId) throw new Error("Action not found");
+    await tenantRef(ctx, args.orgId, args.obligationId, "Obligation");
     await tenantRef(ctx, args.orgId, args.ownerPersonId, "Responsible person");
     const patch: Record<string, unknown> = { updatedAt: tsNow() };
     if (args.title !== undefined) patch.title = args.title.trim();
     if (args.description !== undefined) patch.description = args.description.trim() || undefined;
+    if (args.obligationId !== undefined) patch.obligationId = args.obligationId ?? undefined;
     if (args.ownerPersonId !== undefined) patch.ownerPersonId = args.ownerPersonId ?? undefined;
+    if (args.priority !== undefined) patch.priority = args.priority;
+    if (args.actionType !== undefined) patch.actionType = args.actionType.trim() || undefined;
+    if (args.source !== undefined) patch.source = args.source.trim() || undefined;
+    if (args.evidenceRequired !== undefined) patch.evidenceRequired = args.evidenceRequired;
     if (args.dueDate !== undefined) patch.dueDate = args.dueDate || undefined;
     if (args.status !== undefined) {
       patch.status = args.status;
       if (args.status === "completed" || args.status === "verified") patch.completedAt = tsNow();
+      if (args.status === "verified") {
+        patch.verifiedBy = args.actorId;
+        patch.verifiedAt = tsNow();
+      }
     }
     await ctx.db.patch(args.id, patch);
+    await recordLcmsHistory(
+      ctx,
+      args.orgId,
+      "action",
+      args.id,
+      "action.updated",
+      args.actorId,
+      { status: row.status, priority: row.priority ?? null, dueDate: row.dueDate ?? null },
+      patch
+    );
     return true;
   },
 });

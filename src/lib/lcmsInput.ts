@@ -20,6 +20,21 @@ const TEXT_LIMITS: Record<string, number> = {
   phone: 40,
   fileName: 255,
   fileKey: 512,
+  obligationCode: 80,
+  legalSource: 300,
+  jurisdiction: 120,
+  regulator: 200,
+  obligationType: 120,
+  applicability: 300,
+  controlDescription: 4000,
+  evidenceRequired: 4000,
+  sourceUrl: 500,
+  evidenceType: 120,
+  actionType: 120,
+  source: 200,
+  entityType: 80,
+  entityId: 128,
+  role: 40,
 };
 
 const DATE_FIELDS = new Set([
@@ -31,6 +46,7 @@ const DATE_FIELDS = new Set([
   "startDate",
   "endDate",
   "reviewDate",
+  "effectiveDate",
   "date",
 ]);
 
@@ -87,5 +103,22 @@ export function validateLcmsBody(
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
       throw new HttpError(400, "Please enter a valid email address");
     }
+  }
+
+  if (typeof body.sourceUrl === "string" && body.sourceUrl.trim()) {
+    let url: URL;
+    try {
+      url = new URL(body.sourceUrl.trim());
+    } catch {
+      throw new HttpError(400, "sourceUrl must be a valid URL");
+    }
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      throw new HttpError(400, "sourceUrl must use http or https");
+    }
+  }
+
+  if (body.lastReviewedAt != null) {
+    const n = Number(body.lastReviewedAt);
+    if (!Number.isFinite(n) || n <= 0) throw new HttpError(400, "lastReviewedAt is invalid");
   }
 }

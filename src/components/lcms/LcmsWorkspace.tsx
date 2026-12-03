@@ -5,10 +5,13 @@ import LcmsOverview from "@/components/lcms/LcmsOverview";
 import LcmsLicences from "@/components/lcms/LcmsLicences";
 import LcmsPolicies from "@/components/lcms/LcmsPolicies";
 import LcmsDocuments from "@/components/lcms/LcmsDocuments";
+import LcmsEvidence from "@/components/lcms/LcmsEvidence";
 import LcmsRisks from "@/components/lcms/LcmsRisks";
 import LcmsCalendar from "@/components/lcms/LcmsCalendar";
 import LcmsAudits from "@/components/lcms/LcmsAudits";
+import LcmsHistory from "@/components/lcms/LcmsHistory";
 import LcmsReports from "@/components/lcms/LcmsReports";
+import LcmsResponsibilities from "@/components/lcms/LcmsResponsibilities";
 import LcmsSettings from "@/components/lcms/LcmsSettings";
 
 const TABS = [
@@ -16,10 +19,13 @@ const TABS = [
   { key: "licences", label: "Licences & permits", module: "lcms-register" },
   { key: "policies", label: "Policies", module: "lcms-policies" },
   { key: "documents", label: "Documents", module: "lcms-documents" },
-  { key: "risks", label: "Risk matrix", module: "lcms-risk" },
+  { key: "evidence", label: "Evidence", module: "lcms-documents" },
+  { key: "risks", label: "Obligations & risk", module: "lcms-risk" },
   { key: "calendar", label: "Calendar", module: "lcms-calendar" },
-  { key: "audits", label: "Audits", module: "lcms-audits" },
+  { key: "audits", label: "Audits & actions", module: "lcms-audits" },
+  { key: "history", label: "History", module: "lcms-audits" },
   { key: "reports", label: "Reports", module: "lcms-reports" },
+  { key: "responsibilities", label: "Responsibilities", module: "lcms-settings" },
   { key: "settings", label: "Settings", module: "lcms-settings" },
 ] as const;
 
@@ -92,10 +98,13 @@ export default function LcmsWorkspace({ modules }: { modules: string[] }) {
       {tab === "licences" && <LcmsLicences />}
       {tab === "policies" && <LcmsPolicies />}
       {tab === "documents" && <LcmsDocuments />}
+      {tab === "evidence" && <LcmsEvidence />}
       {tab === "risks" && <LcmsRisks />}
       {tab === "calendar" && <LcmsCalendar />}
       {tab === "audits" && <LcmsAudits />}
+      {tab === "history" && <LcmsHistory />}
       {tab === "reports" && <LcmsReports />}
+      {tab === "responsibilities" && <LcmsResponsibilities />}
       {tab === "settings" && <LcmsSettings />}
     </div>
   );

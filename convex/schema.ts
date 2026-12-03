@@ -360,6 +360,21 @@ export default defineSchema(
     band: v.optional(v.union(v.literal("green"), v.literal("amber"), v.literal("red"))),
     lastAssessedAt: v.optional(v.number()),
     currentDocumentId: v.optional(v.id("lcmsDocuments")),
+    // Legal obligations register fields. All optional so existing compliance
+    // items remain valid and can be enriched incrementally.
+    obligationCode: v.optional(v.string()),
+    legalSource: v.optional(v.string()),
+    jurisdiction: v.optional(v.string()),
+    regulator: v.optional(v.string()),
+    obligationType: v.optional(v.string()),
+    applicability: v.optional(v.string()),
+    scope: v.optional(v.string()),
+    controlDescription: v.optional(v.string()),
+    evidenceRequired: v.optional(v.string()),
+    sourceDocumentId: v.optional(v.id("lcmsDocuments")),
+    sourceUrl: v.optional(v.string()),
+    effectiveDate: v.optional(v.string()),
+    lastReviewedAt: v.optional(v.number()),
     createdBy: v.id("users"),
     createdAt: v.number(),
     updatedAt: v.number(),
@@ -370,7 +385,9 @@ export default defineSchema(
     .index("by_org_status", ["orgId", "status"])
     .index("by_org_band", ["orgId", "band"])
     .index("by_org_department", ["orgId", "departmentId"])
-    .index("by_org_owner", ["orgId", "ownerPersonId"]),
+    .index("by_org_owner", ["orgId", "ownerPersonId"])
+    .index("by_org_code", ["orgId", "obligationCode"])
+    .index("by_org_review", ["orgId", "nextReviewDate"]),
 
   lcmsRiskAssessments: defineTable({
     orgId: v.id("organizations"),
@@ -436,18 +453,26 @@ export default defineSchema(
   lcmsActions: defineTable({
     orgId: v.id("organizations"),
     findingId: v.optional(v.id("lcmsFindings")),
+    obligationId: v.optional(v.id("lcmsComplianceItems")),
     title: v.string(),
     description: v.optional(v.string()),
     ownerPersonId: v.optional(v.id("lcmsPeople")),
+    priority: v.optional(v.union(v.literal("low"), v.literal("normal"), v.literal("high"), v.literal("urgent"))),
+    actionType: v.optional(v.string()),
+    source: v.optional(v.string()),
+    evidenceRequired: v.optional(v.boolean()),
     dueDate: v.optional(v.string()),
     status: v.union(v.literal("open"), v.literal("in_progress"), v.literal("completed"), v.literal("verified")),
     completedAt: v.optional(v.number()),
+    verifiedBy: v.optional(v.id("users")),
+    verifiedAt: v.optional(v.number()),
     createdBy: v.id("users"),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index("by_org", ["orgId"])
     .index("by_org_finding", ["orgId", "findingId"])
+    .index("by_org_obligation", ["orgId", "obligationId"])
     .index("by_org_status", ["orgId", "status"])
     .index("by_org_due", ["orgId", "dueDate"])
     .index("by_org_owner", ["orgId", "ownerPersonId"]),
@@ -498,6 +523,71 @@ export default defineSchema(
     .index("by_org", ["orgId"])
     .index("by_org_date", ["orgId", "date"])
     .index("by_org_status", ["orgId", "status"]),
+
+  lcmsObligationDepartments: defineTable({
+    orgId: v.id("organizations"),
+    obligationId: v.id("lcmsComplianceItems"),
+    departmentId: v.id("departments"),
+    createdAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_obligation", ["orgId", "obligationId"])
+    .index("by_org_department", ["orgId", "departmentId"]),
+
+  lcmsEvidenceLinks: defineTable({
+    orgId: v.id("organizations"),
+    documentId: v.id("lcmsDocuments"),
+    entityType: v.string(),
+    entityId: v.string(),
+    evidenceType: v.optional(v.string()),
+    status: v.union(v.literal("pending"), v.literal("accepted"), v.literal("rejected"), v.literal("expired")),
+    linkedBy: v.id("users"),
+    reviewedBy: v.optional(v.id("users")),
+    reviewedAt: v.optional(v.number()),
+    notes: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_entity", ["orgId", "entityType", "entityId"])
+    .index("by_org_document", ["orgId", "documentId"])
+    .index("by_org_status", ["orgId", "status"]),
+
+  lcmsResponsibilities: defineTable({
+    orgId: v.id("organizations"),
+    entityType: v.string(),
+    entityId: v.string(),
+    personId: v.optional(v.id("lcmsPeople")),
+    departmentId: v.optional(v.id("departments")),
+    role: v.union(
+      v.literal("owner"),
+      v.literal("approver"),
+      v.literal("reviewer"),
+      v.literal("evidence_custodian")
+    ),
+    assignedBy: v.id("users"),
+    assignedAt: v.number(),
+    active: v.boolean(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_entity", ["orgId", "entityType", "entityId"])
+    .index("by_org_person", ["orgId", "personId"])
+    .index("by_org_department", ["orgId", "departmentId"])
+    .index("by_org_active", ["orgId", "active"]),
+
+  lcmsRecordHistory: defineTable({
+    orgId: v.id("organizations"),
+    entityType: v.string(),
+    entityId: v.string(),
+    action: v.string(),
+    before: v.optional(v.any()),
+    after: v.optional(v.any()),
+    changedBy: v.id("users"),
+    changedAt: v.number(),
+    metadata: v.optional(v.any()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_entity", ["orgId", "entityType", "entityId"])
+    .index("by_org_changed", ["orgId", "changedAt"]),
 
   lcmsReminderLog: defineTable({
     orgId: v.id("organizations"),
