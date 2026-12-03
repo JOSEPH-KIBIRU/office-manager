@@ -219,26 +219,46 @@ export default function LcmsOverview() {
   const evidenceTone = k.evidence.pending > 0 ? "amber" : "emerald";
 
   return (
-    <div className="space-y-5" aria-busy={loading}>
+    <div
+      className="space-y-5 rounded-3xl bg-gradient-to-b from-indigo-50/70 via-white to-emerald-50/40 p-3 sm:p-4"
+      aria-busy={loading}
+    >
       {error && <Alert kind="error">{error}</Alert>}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900">Compliance command centre</h2>
-          <p className="text-sm text-slate-500">
-            Filtered compliance health, workload and upcoming deadlines across the registers.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          {loading && <span className="animate-pulse">Updating…</span>}
-          <span>Updated {new Date(data.generatedAt).toLocaleTimeString("en-GB")}</span>
-          <button type="button" className="btn-secondary btn-xs" onClick={() => setReloadKey((n) => n + 1)}>
-            Refresh
-          </button>
-        </div>
-      </div>
 
-      <section className="card overflow-hidden" aria-label="AI quick actions">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-indigo-50 to-white px-5 py-3">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 px-5 py-5 text-white shadow-lg shadow-indigo-200/60">
+        <span className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
+        <span className="pointer-events-none absolute -bottom-20 left-1/3 h-40 w-40 rounded-full bg-fuchsia-300/20 blur-3xl" aria-hidden="true" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo-100">
+              Compliance command centre
+            </p>
+            <h2 className="mt-1 text-xl font-bold">A clearer view of compliance</h2>
+            <p className="mt-1 max-w-2xl text-sm text-indigo-100">
+              Filtered compliance health, workload and upcoming deadlines across every register.
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-2 text-xs text-indigo-100">
+            {loading && <span className="animate-pulse">Updating…</span>}
+            <span className="rounded-full bg-white/15 px-3 py-1">
+              Updated {new Date(data.generatedAt).toLocaleTimeString("en-GB")}
+            </span>
+            <button
+              type="button"
+              className="rounded-lg bg-white/15 px-3 py-1.5 font-medium text-white transition hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              onClick={() => setReloadKey((n) => n + 1)}
+            >
+              Refresh
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="card overflow-hidden border-amber-100 bg-gradient-to-br from-amber-50 via-white to-rose-50"
+        aria-label="AI quick actions"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-100/80 bg-gradient-to-r from-amber-100/70 to-rose-100/50 px-5 py-3">
           <div>
             <p className="text-sm font-semibold text-slate-900">Let AI do the first pass</p>
             <p className="text-xs text-slate-500">
@@ -246,22 +266,33 @@ export default function LcmsOverview() {
               You review everything before it is saved.
             </p>
           </div>
-          <span className="badge bg-white text-indigo-700 ring-1 ring-indigo-100">Human review required</span>
+          <span className="badge bg-white/80 text-amber-700 ring-1 ring-amber-200">
+            Human review required
+          </span>
         </div>
         <div className="grid gap-2 p-3 sm:grid-cols-3">
-          <a href="/lcms?tab=ai&mode=policy" className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50">
+          <a
+            href="/lcms?tab=ai&mode=policy"
+            className="rounded-lg border border-indigo-200 bg-white px-3 py-2.5 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50"
+          >
             Import a policy with AI
           </a>
-          <a href="/lcms?tab=ai&mode=obligations" className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50">
+          <a
+            href="/lcms?tab=ai&mode=obligations"
+            className="rounded-lg border border-emerald-200 bg-white px-3 py-2.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50"
+          >
             Extract obligations
           </a>
-          <a href="/lcms?tab=ai&mode=brief" className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50">
+          <a
+            href="/lcms?tab=ai&mode=brief"
+            className="rounded-lg border border-amber-200 bg-white px-3 py-2.5 text-sm font-medium text-amber-700 transition hover:bg-amber-50"
+          >
             Get an AI compliance brief
           </a>
         </div>
       </section>
 
-      <section className="card p-4" aria-label="Dashboard filters">
+      <section className="card bg-gradient-to-br from-sky-50/70 via-white to-indigo-50/60 p-4" aria-label="Dashboard filters">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <label>
             <span className="label">From</span>
@@ -395,12 +426,13 @@ export default function LcmsOverview() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <ChartCard title="Risk profile" subtitle="Filtered obligations by risk band" empty={k.obligations.total === 0}>
+        <ChartCard title="Risk profile" subtitle="Filtered obligations by risk band" tone="red" empty={k.obligations.total === 0}>
           <BarList rows={riskRows} empty="No obligations in this view." />
         </ChartCard>
         <ChartCard
           title="Obligations by department"
           subtitle="Largest compliance workloads"
+          tone="indigo"
           empty={data.obligationsByDepartment.length === 0}
         >
           <BarList
@@ -413,7 +445,7 @@ export default function LcmsOverview() {
             empty="No obligations in this view."
           />
         </ChartCard>
-        <ChartCard title="Obligation status" subtitle="Current compliance position" empty={data.obligationsByStatus.length === 0}>
+        <ChartCard title="Obligation status" subtitle="Current compliance position" tone="emerald" empty={data.obligationsByStatus.length === 0}>
           <BarList
             rows={data.obligationsByStatus.map((row) => ({
               label: label(row.status),
@@ -438,12 +470,13 @@ export default function LcmsOverview() {
           title="Compliance trend"
           subtitle={`New obligations, closed actions and evidence over ${data.trend.length} months`}
           className="lg:col-span-2"
+          tone="indigo"
           empty={data.trend.every((row) => row.obligations + row.actionsClosed + row.evidence === 0)}
         >
           <TrendBars data={data.trend} />
         </ChartCard>
 
-        <ChartCard title="Upcoming deadlines" subtitle="Next 60 days" empty={data.upcoming.length === 0}>
+        <ChartCard title="Upcoming deadlines" subtitle="Next 60 days" tone="amber" empty={data.upcoming.length === 0}>
           {data.upcoming.length === 0 ? (
             <EmptyState compact title="No upcoming deadlines" description="Nothing is due in the next 60 days for this view." />
           ) : (
@@ -474,6 +507,7 @@ export default function LcmsOverview() {
           title="Needs attention"
           subtitle="Overdue, expiring and high-risk items"
           className="lg:col-span-2"
+          tone="red"
           empty={data.attention.length === 0}
         >
           {data.attention.length === 0 ? (
@@ -503,7 +537,7 @@ export default function LcmsOverview() {
           )}
         </ChartCard>
 
-        <ChartCard title="Workload" subtitle="Open actions and owned obligations" empty={data.workload.length === 0}>
+        <ChartCard title="Workload" subtitle="Open actions and owned obligations" tone="emerald" empty={data.workload.length === 0}>
           <BarList
             rows={data.workload.map((row) => ({
               label: row.name,
@@ -517,7 +551,7 @@ export default function LcmsOverview() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <ChartCard title="Recent compliance activity" subtitle="Latest changes recorded in the audit trail" className="lg:col-span-2">
+        <ChartCard title="Recent compliance activity" subtitle="Latest changes recorded in the audit trail" className="lg:col-span-2" tone="indigo">
           <ul className="divide-y divide-slate-100">
             {data.activity.map((item) => (
               <li key={item.id} className="py-2 first:pt-0 last:pb-0">
@@ -533,7 +567,7 @@ export default function LcmsOverview() {
           </ul>
         </ChartCard>
 
-        <ChartCard title="Quick actions" subtitle="Jump to a register">
+        <ChartCard title="Quick actions" subtitle="Jump to a register" tone="amber">
           <div className="grid gap-2">
             {QUICK_LINKS.map((link) => (
               <a

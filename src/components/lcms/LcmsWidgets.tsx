@@ -12,12 +12,36 @@ const TONE_TEXT: Record<Tone, string> = {
   slate: "text-slate-900",
 };
 
-const TONE_BG: Record<Tone, string> = {
-  indigo: "bg-indigo-50 text-indigo-700",
-  emerald: "bg-emerald-50 text-emerald-700",
-  amber: "bg-amber-50 text-amber-700",
-  red: "bg-red-50 text-red-700",
-  slate: "bg-slate-100 text-slate-700",
+const TONE_CARD: Record<Tone, string> = {
+  indigo: "bg-gradient-to-br from-indigo-50 via-white to-white",
+  emerald: "bg-gradient-to-br from-emerald-50 via-white to-white",
+  amber: "bg-gradient-to-br from-amber-50 via-white to-white",
+  red: "bg-gradient-to-br from-rose-50 via-white to-white",
+  slate: "bg-gradient-to-br from-slate-50 via-white to-white",
+};
+
+const TONE_PANEL: Record<Tone, string> = {
+  indigo: "bg-gradient-to-br from-indigo-50/80 via-white to-white",
+  emerald: "bg-gradient-to-br from-emerald-50/80 via-white to-white",
+  amber: "bg-gradient-to-br from-amber-50/80 via-white to-white",
+  red: "bg-gradient-to-br from-rose-50/80 via-white to-white",
+  slate: "bg-white",
+};
+
+const TONE_DOT: Record<Tone, string> = {
+  indigo: "bg-indigo-500",
+  emerald: "bg-emerald-500",
+  amber: "bg-amber-500",
+  red: "bg-rose-500",
+  slate: "bg-slate-400",
+};
+
+const TONE_STRIP: Record<Tone, string> = {
+  indigo: "bg-gradient-to-r from-indigo-500 via-violet-400 to-sky-400",
+  emerald: "bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400",
+  amber: "bg-gradient-to-r from-amber-500 via-orange-400 to-yellow-300",
+  red: "bg-gradient-to-r from-rose-500 via-red-400 to-orange-400",
+  slate: "bg-gradient-to-r from-slate-300 via-slate-200 to-slate-100",
 };
 
 export function KpiCard({
@@ -35,22 +59,32 @@ export function KpiCard({
 }) {
   const body = (
     <>
-      <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className={`mt-1 text-3xl font-bold ${TONE_TEXT[tone]}`}>{value}</p>
+      <div className="flex items-center gap-2">
+        <span className={`h-2.5 w-2.5 rounded-full ${TONE_DOT[tone]}`} aria-hidden="true" />
+        <p className="text-sm font-medium text-slate-600">{label}</p>
+      </div>
+      <p className={`mt-2 text-3xl font-bold ${TONE_TEXT[tone]}`}>{value}</p>
       {note && <p className="mt-1 text-xs leading-relaxed text-slate-500">{note}</p>}
     </>
   );
+  const shell = `card relative block overflow-hidden p-5 ${TONE_CARD[tone]}`;
   if (href) {
     return (
       <a
         href={href}
-        className="card block p-5 transition hover:border-indigo-200 hover:bg-indigo-50/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+        className={`${shell} transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400`}
       >
+        <span className={`absolute inset-x-0 top-0 h-1 ${TONE_STRIP[tone]}`} aria-hidden="true" />
         {body}
       </a>
     );
   }
-  return <div className="card p-5">{body}</div>;
+  return (
+    <div className={shell}>
+      <span className={`absolute inset-x-0 top-0 h-1 ${TONE_STRIP[tone]}`} aria-hidden="true" />
+      {body}
+    </div>
+  );
 }
 
 export function ChartCard({
@@ -60,6 +94,7 @@ export function ChartCard({
   children,
   empty,
   className = "",
+  tone = "slate",
 }: {
   title: string;
   subtitle?: string;
@@ -67,12 +102,17 @@ export function ChartCard({
   children: ReactNode;
   empty?: boolean;
   className?: string;
+  tone?: Tone;
 }) {
   return (
-    <section className={`card p-5 ${className}`}>
+    <section className={`card relative overflow-hidden p-5 ${TONE_PANEL[tone]} ${className}`}>
+      <span className={`absolute inset-x-0 top-0 h-1 ${TONE_STRIP[tone]}`} aria-hidden="true" />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <span className={`h-2 w-2 rounded-full ${TONE_DOT[tone]}`} aria-hidden="true" />
+            {title}
+          </h2>
           {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
         </div>
         {action}
