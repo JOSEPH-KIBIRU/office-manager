@@ -237,6 +237,30 @@ export default function LcmsOverview() {
         </div>
       </div>
 
+      <section className="card overflow-hidden" aria-label="AI quick actions">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-indigo-50 to-white px-5 py-3">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Let AI do the first pass</p>
+            <p className="text-xs text-slate-500">
+              Import a policy, extract obligations from a regulation, or ask for a short compliance brief.
+              You review everything before it is saved.
+            </p>
+          </div>
+          <span className="badge bg-white text-indigo-700 ring-1 ring-indigo-100">Human review required</span>
+        </div>
+        <div className="grid gap-2 p-3 sm:grid-cols-3">
+          <a href="/lcms?tab=ai&mode=policy" className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50">
+            Import a policy with AI
+          </a>
+          <a href="/lcms?tab=ai&mode=obligations" className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50">
+            Extract obligations
+          </a>
+          <a href="/lcms?tab=ai&mode=brief" className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50">
+            Get an AI compliance brief
+          </a>
+        </div>
+      </section>
+
       <section className="card p-4" aria-label="Dashboard filters">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <label>

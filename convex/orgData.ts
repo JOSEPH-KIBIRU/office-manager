@@ -68,6 +68,7 @@ export const ORG_TABLES = [
   "lcmsAssessmentTemplates",
   "lcmsAssessments",
   "lcmsAssessmentAnswers",
+  "lcmsAiExtractions",
   "lcmsAudits",
   "lcmsFindings",
   "lcmsActions",

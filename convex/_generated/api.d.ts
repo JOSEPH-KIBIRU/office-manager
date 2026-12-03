@@ -45,6 +45,7 @@ import type * as holidays from "../holidays.js";
 import type * as invoicing from "../invoicing.js";
 import type * as keHolidays from "../keHolidays.js";
 import type * as lcms from "../lcms.js";
+import type * as lcmsAi from "../lcmsAi.js";
 import type * as lcmsAssessments from "../lcmsAssessments.js";
 import type * as lcmsCommandCentre from "../lcmsCommandCentre.js";
 import type * as lcmsEvidence from "../lcmsEvidence.js";
@@ -131,6 +132,7 @@ declare const fullApi: ApiFromModules<{
   invoicing: typeof invoicing;
   keHolidays: typeof keHolidays;
   lcms: typeof lcms;
+  lcmsAi: typeof lcmsAi;
   lcmsAssessments: typeof lcmsAssessments;
   lcmsCommandCentre: typeof lcmsCommandCentre;
   lcmsEvidence: typeof lcmsEvidence;

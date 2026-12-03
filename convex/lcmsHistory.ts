@@ -13,6 +13,7 @@ export const ENTITY_TABLES: Record<string, string> = {
   event: "lcmsEvents",
   assessment: "lcmsAssessments",
   assessment_template: "lcmsAssessmentTemplates",
+  ai_extraction: "lcmsAiExtractions",
 };
 
 /**

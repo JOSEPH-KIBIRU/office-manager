@@ -5,6 +5,7 @@ import LcmsOverview from "@/components/lcms/LcmsOverview";
 import LcmsLicences from "@/components/lcms/LcmsLicences";
 import LcmsPolicies from "@/components/lcms/LcmsPolicies";
 import LcmsDocuments from "@/components/lcms/LcmsDocuments";
+import LcmsAiAssistant from "@/components/lcms/LcmsAiAssistant";
 import LcmsAssessments from "@/components/lcms/LcmsAssessments";
 import LcmsEvidence from "@/components/lcms/LcmsEvidence";
 import LcmsRisks from "@/components/lcms/LcmsRisks";
@@ -18,6 +19,7 @@ import LcmsSettings from "@/components/lcms/LcmsSettings";
 
 const TABS = [
   { key: "overview", label: "Overview", module: "lcms" },
+  { key: "ai", label: "AI assistant", module: "lcms" },
   { key: "licences", label: "Licences & permits", module: "lcms-register" },
   { key: "policies", label: "Policies", module: "lcms-policies" },
   { key: "documents", label: "Documents", module: "lcms-documents" },
@@ -99,6 +101,7 @@ export default function LcmsWorkspace({ modules }: { modules: string[] }) {
       </nav>
 
       {tab === "overview" && <LcmsOverview />}
+      {tab === "ai" && <LcmsAiAssistant />}
       {tab === "licences" && <LcmsLicences />}
       {tab === "policies" && <LcmsPolicies />}
       {tab === "documents" && <LcmsDocuments />}

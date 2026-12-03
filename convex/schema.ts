@@ -480,6 +480,35 @@ export default defineSchema(
     .index("by_org_template", ["orgId", "templateId"])
     .index("by_org_period", ["orgId", "period"]),
 
+  lcmsAiExtractions: defineTable({
+    orgId: v.id("organizations"),
+    kind: v.union(v.literal("policy"), v.literal("obligations")),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("applied"),
+      v.literal("dismissed"),
+      v.literal("failed")
+    ),
+    inputType: v.union(v.literal("text"), v.literal("document")),
+    documentId: v.optional(v.id("lcmsDocuments")),
+    fileName: v.optional(v.string()),
+    inputExcerpt: v.optional(v.string()),
+    result: v.any(),
+    model: v.optional(v.string()),
+    confidence: v.optional(v.number()),
+    warnings: v.array(v.string()),
+    error: v.optional(v.string()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    appliedBy: v.optional(v.id("users")),
+    appliedAt: v.optional(v.number()),
+    targetIds: v.optional(v.array(v.string())),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_org_kind", ["orgId", "kind"])
+    .index("by_org_created", ["orgId", "createdAt"]),
+
   lcmsAssessmentAnswers: defineTable({
     orgId: v.id("organizations"),
     assessmentId: v.id("lcmsAssessments"),
