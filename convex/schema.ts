@@ -721,6 +721,68 @@ export default defineSchema(
     .index("by_org_entity", ["orgId", "entityType", "entityId"])
     .index("by_org_changed", ["orgId", "changedAt"]),
 
+  lcmsNotificationRules: defineTable({
+    orgId: v.id("organizations"),
+    name: v.string(),
+    entityType: v.union(
+      v.literal("all"),
+      v.literal("licence"),
+      v.literal("policy"),
+      v.literal("obligation"),
+      v.literal("action"),
+      v.literal("finding"),
+      v.literal("audit")
+    ),
+    leadDays: v.number(),
+    escalateAfterDays: v.number(),
+    channels: v.array(v.union(v.literal("email"), v.literal("sms"), v.literal("in_app"))),
+    recipientRoles: v.array(v.string()),
+    recipientPersonIds: v.array(v.id("lcmsPeople")),
+    escalationRoles: v.array(v.string()),
+    escalationPersonIds: v.array(v.id("lcmsPeople")),
+    active: v.boolean(),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_active", ["orgId", "active"]),
+
+  lcmsNotificationQueue: defineTable({
+    orgId: v.id("organizations"),
+    ruleId: v.id("lcmsNotificationRules"),
+    ruleName: v.string(),
+    entityType: v.string(),
+    entityId: v.string(),
+    entityTitle: v.string(),
+    dueDate: v.string(),
+    level: v.union(v.literal("reminder"), v.literal("escalation")),
+    channel: v.union(v.literal("email"), v.literal("sms"), v.literal("in_app")),
+    recipientUserId: v.optional(v.id("users")),
+    recipientName: v.string(),
+    recipientEmail: v.optional(v.string()),
+    recipientPhone: v.optional(v.string()),
+    dedupeKey: v.string(),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("processing"),
+      v.literal("sent"),
+      v.literal("failed"),
+      v.literal("skipped")
+    ),
+    attempts: v.number(),
+    nextAttemptAt: v.number(),
+    claimedAt: v.optional(v.number()),
+    lastError: v.optional(v.string()),
+    sentAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_dedupe", ["dedupeKey"])
+    .index("by_status_next", ["status", "nextAttemptAt"]),
+
   lcmsReminderLog: defineTable({
     orgId: v.id("organizations"),
     entityType: v.string(),
@@ -728,6 +790,11 @@ export default defineSchema(
     kind: v.string(),
     channel: v.union(v.literal("email"), v.literal("sms"), v.literal("in_app")),
     recipient: v.string(),
+    recipientUserId: v.optional(v.id("users")),
+    ruleId: v.optional(v.id("lcmsNotificationRules")),
+    ruleName: v.optional(v.string()),
+    level: v.optional(v.string()),
+    attempt: v.optional(v.number()),
     dedupeKey: v.string(),
     sentAt: v.number(),
     status: v.union(v.literal("sent"), v.literal("failed"), v.literal("skipped")),

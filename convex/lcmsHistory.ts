@@ -14,6 +14,7 @@ export const ENTITY_TABLES: Record<string, string> = {
   assessment: "lcmsAssessments",
   assessment_template: "lcmsAssessmentTemplates",
   ai_extraction: "lcmsAiExtractions",
+  notification_rule: "lcmsNotificationRules",
 };
 
 /**

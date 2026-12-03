@@ -105,6 +105,7 @@ const QUICK_LINKS = [
   { label: "Evidence", href: "/lcms?tab=evidence" },
   { label: "Audits & actions", href: "/lcms?tab=audits" },
   { label: "Reports", href: "/lcms?tab=reports" },
+  { label: "Notifications", href: "/lcms?tab=notifications" },
 ];
 
 function label(value: string) {

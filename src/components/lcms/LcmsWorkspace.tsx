@@ -13,6 +13,7 @@ import LcmsRiskConfig from "@/components/lcms/LcmsRiskConfig";
 import LcmsCalendar from "@/components/lcms/LcmsCalendar";
 import LcmsAudits from "@/components/lcms/LcmsAudits";
 import LcmsHistory from "@/components/lcms/LcmsHistory";
+import LcmsNotifications from "@/components/lcms/LcmsNotifications";
 import LcmsReports from "@/components/lcms/LcmsReports";
 import LcmsResponsibilities from "@/components/lcms/LcmsResponsibilities";
 import LcmsSettings from "@/components/lcms/LcmsSettings";
@@ -31,6 +32,7 @@ const TABS = [
   { key: "audits", label: "Audits & actions", module: "lcms-audits" },
   { key: "history", label: "History", module: "lcms-audits" },
   { key: "reports", label: "Reports", module: "lcms-reports" },
+  { key: "notifications", label: "Notifications", module: "lcms-settings" },
   { key: "responsibilities", label: "Responsibilities", module: "lcms-settings" },
   { key: "settings", label: "Settings", module: "lcms-settings" },
 ] as const;
@@ -113,6 +115,7 @@ export default function LcmsWorkspace({ modules }: { modules: string[] }) {
       {tab === "audits" && <LcmsAudits />}
       {tab === "history" && <LcmsHistory />}
       {tab === "reports" && <LcmsReports />}
+      {tab === "notifications" && <LcmsNotifications />}
       {tab === "responsibilities" && <LcmsResponsibilities />}
       {tab === "settings" && <LcmsSettings />}
     </div>

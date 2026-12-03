@@ -50,6 +50,7 @@ import type * as lcmsAssessments from "../lcmsAssessments.js";
 import type * as lcmsCommandCentre from "../lcmsCommandCentre.js";
 import type * as lcmsEvidence from "../lcmsEvidence.js";
 import type * as lcmsHistory from "../lcmsHistory.js";
+import type * as lcmsNotifications from "../lcmsNotifications.js";
 import type * as lcmsReports from "../lcmsReports.js";
 import type * as lcmsResponsibilities from "../lcmsResponsibilities.js";
 import type * as lcmsRisk from "../lcmsRisk.js";
@@ -137,6 +138,7 @@ declare const fullApi: ApiFromModules<{
   lcmsCommandCentre: typeof lcmsCommandCentre;
   lcmsEvidence: typeof lcmsEvidence;
   lcmsHistory: typeof lcmsHistory;
+  lcmsNotifications: typeof lcmsNotifications;
   lcmsReports: typeof lcmsReports;
   lcmsResponsibilities: typeof lcmsResponsibilities;
   lcmsRisk: typeof lcmsRisk;
