@@ -2,6 +2,7 @@ import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { assertSecret, requireMember, requireOrg, tsNow } from "./lib";
 import { recordLcmsHistory } from "./lcmsHistory";
+import { activeRiskConfig, riskConfigSnapshot, scoreRiskWithConfig } from "./lcmsRisk";
 
 const DAY = 86_400_000;
 
@@ -57,20 +58,6 @@ const actionStatus = v.union(
   v.literal("verified")
 );
 const severity = v.union(v.literal("low"), v.literal("medium"), v.literal("high"), v.literal("critical"));
-
-function bandFor(score: number): "green" | "amber" | "red" {
-  if (score >= 15) return "red";
-  if (score >= 8) return "amber";
-  return "green";
-}
-
-function risk(likelihood?: number | null, impact?: number | null) {
-  if (!likelihood || !impact) return { score: undefined, band: undefined };
-  const l = Math.min(5, Math.max(1, Math.round(likelihood)));
-  const i = Math.min(5, Math.max(1, Math.round(impact)));
-  const score = l * i;
-  return { score, band: bandFor(score), likelihood: l, impact: i };
-}
 
 async function actor(ctx: any, orgId: any, actorId: any) {
   await requireOrg(ctx, orgId);
@@ -233,7 +220,8 @@ export const createLicence = mutation({
     await tenantRef(ctx, args.orgId, args.departmentId, "Department");
     await tenantRef(ctx, args.orgId, args.ownerPersonId, "Responsible person");
     await tenantRef(ctx, args.orgId, args.documentId, "Document");
-    const r = risk(args.riskLikelihood, args.riskImpact);
+    const config = await activeRiskConfig(ctx, args.orgId);
+    const r = scoreRiskWithConfig(config, args.riskLikelihood, args.riskImpact);
     const now = tsNow();
     return ctx.db.insert("lcmsLicences", {
       orgId: args.orgId,
@@ -306,7 +294,9 @@ export const updateLicence = mutation({
     if (args.documentId !== undefined) patch.documentId = args.documentId ?? undefined;
     if (args.notes !== undefined) patch.notes = args.notes?.trim() || undefined;
     if (args.riskLikelihood !== undefined || args.riskImpact !== undefined) {
-      const r = risk(
+      const config = await activeRiskConfig(ctx, args.orgId);
+      const r = scoreRiskWithConfig(
+        config,
         args.riskLikelihood === null ? undefined : args.riskLikelihood ?? row.riskLikelihood,
         args.riskImpact === null ? undefined : args.riskImpact ?? row.riskImpact
       );
@@ -887,7 +877,8 @@ export const createComplianceItem = mutation({
     await tenantRef(ctx, args.orgId, args.departmentId, "Department");
     await tenantRef(ctx, args.orgId, args.ownerPersonId, "Responsible person");
     await tenantRef(ctx, args.orgId, args.sourceDocumentId, "Source document");
-    const r = risk(args.likelihood, args.impact);
+    const config = await activeRiskConfig(ctx, args.orgId);
+    const r = scoreRiskWithConfig(config, args.likelihood, args.impact);
     const now = tsNow();
     const id = await ctx.db.insert("lcmsComplianceItems", {
       orgId: args.orgId,
@@ -1004,7 +995,9 @@ export const updateComplianceItem = mutation({
     if (args.effectiveDate !== undefined) patch.effectiveDate = args.effectiveDate || undefined;
     if (args.lastReviewedAt !== undefined) patch.lastReviewedAt = args.lastReviewedAt ?? undefined;
     if (args.likelihood !== undefined || args.impact !== undefined) {
-      const r = risk(
+      const config = await activeRiskConfig(ctx, args.orgId);
+      const r = scoreRiskWithConfig(
+        config,
         args.likelihood === null ? undefined : args.likelihood ?? row.likelihood,
         args.impact === null ? undefined : args.impact ?? row.impact
       );
@@ -1065,16 +1058,21 @@ export const assessRisk = mutation({
     await actor(ctx, args.orgId, args.actorId);
     const row = await ctx.db.get(args.id);
     if (!row || row.orgId !== args.orgId || row.deletedAt) throw new Error("Compliance item not found");
-    const r = risk(args.likelihood, args.impact);
-    if (!r.score || !r.band) throw new Error("Likelihood and impact are required");
+    const config = await activeRiskConfig(ctx, args.orgId);
+    const r = scoreRiskWithConfig(config, args.likelihood, args.impact);
+    if (r.score == null || !r.band || r.likelihood == null || r.impact == null) {
+      throw new Error("Likelihood and impact are required");
+    }
     const now = tsNow();
     await ctx.db.insert("lcmsRiskAssessments", {
       orgId: args.orgId,
       complianceItemId: args.id,
-      likelihood: r.likelihood!,
-      impact: r.impact!,
+      likelihood: r.likelihood,
+      impact: r.impact,
       score: r.score,
       band: r.band,
+      configId: config._id ? (config._id as never) : undefined,
+      configSnapshot: riskConfigSnapshot(config),
       assessedBy: args.actorId,
       assessedAt: now,
       note: args.note?.trim() || undefined,
@@ -1088,6 +1086,16 @@ export const assessRisk = mutation({
       status: r.band === "red" ? "non_compliant" : r.band === "amber" ? "at_risk" : "compliant",
       updatedAt: now,
     });
+    await recordLcmsHistory(
+      ctx,
+      args.orgId,
+      "obligation",
+      args.id,
+      "obligation.assessed",
+      args.actorId,
+      { score: row.score ?? null, band: row.band ?? null },
+      { score: r.score, band: r.band, configVersion: config.version }
+    );
     return { score: r.score, band: r.band };
   },
 });

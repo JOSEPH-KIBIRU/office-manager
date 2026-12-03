@@ -11,6 +11,8 @@ export const ENTITY_TABLES: Record<string, string> = {
   policy: "lcmsPolicies",
   document: "lcmsDocuments",
   event: "lcmsEvents",
+  assessment: "lcmsAssessments",
+  assessment_template: "lcmsAssessmentTemplates",
 };
 
 /**

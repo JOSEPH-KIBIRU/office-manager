@@ -5,8 +5,10 @@ import LcmsOverview from "@/components/lcms/LcmsOverview";
 import LcmsLicences from "@/components/lcms/LcmsLicences";
 import LcmsPolicies from "@/components/lcms/LcmsPolicies";
 import LcmsDocuments from "@/components/lcms/LcmsDocuments";
+import LcmsAssessments from "@/components/lcms/LcmsAssessments";
 import LcmsEvidence from "@/components/lcms/LcmsEvidence";
 import LcmsRisks from "@/components/lcms/LcmsRisks";
+import LcmsRiskConfig from "@/components/lcms/LcmsRiskConfig";
 import LcmsCalendar from "@/components/lcms/LcmsCalendar";
 import LcmsAudits from "@/components/lcms/LcmsAudits";
 import LcmsHistory from "@/components/lcms/LcmsHistory";
@@ -21,6 +23,8 @@ const TABS = [
   { key: "documents", label: "Documents", module: "lcms-documents" },
   { key: "evidence", label: "Evidence", module: "lcms-documents" },
   { key: "risks", label: "Obligations & risk", module: "lcms-risk" },
+  { key: "assessments", label: "Self-assessment", module: "lcms-risk" },
+  { key: "risk-config", label: "Risk settings", module: "lcms-risk" },
   { key: "calendar", label: "Calendar", module: "lcms-calendar" },
   { key: "audits", label: "Audits & actions", module: "lcms-audits" },
   { key: "history", label: "History", module: "lcms-audits" },
@@ -100,6 +104,8 @@ export default function LcmsWorkspace({ modules }: { modules: string[] }) {
       {tab === "documents" && <LcmsDocuments />}
       {tab === "evidence" && <LcmsEvidence />}
       {tab === "risks" && <LcmsRisks />}
+      {tab === "assessments" && <LcmsAssessments />}
+      {tab === "risk-config" && <LcmsRiskConfig />}
       {tab === "calendar" && <LcmsCalendar />}
       {tab === "audits" && <LcmsAudits />}
       {tab === "history" && <LcmsHistory />}

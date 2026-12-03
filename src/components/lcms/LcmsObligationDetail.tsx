@@ -54,6 +54,17 @@ interface HistoryRow {
   changedByName: string | null;
   changedAt: number;
 }
+interface RiskAssessmentRow {
+  _id: string;
+  likelihood: number;
+  impact: number;
+  score: number;
+  band: string;
+  assessedByName: string | null;
+  assessedAt: number;
+  configName: string | null;
+  configSnapshot: { version?: number } | null;
+}
 
 const ROLE_LABELS: Record<string, string> = {
   owner: "Owner",
@@ -82,6 +93,7 @@ export default function LcmsObligationDetail({
   const [responsibilities, setResponsibilities] = useState<ResponsibilityRow[]>([]);
   const [actions, setActions] = useState<ActionRow[]>([]);
   const [history, setHistory] = useState<HistoryRow[]>([]);
+  const [riskHistory, setRiskHistory] = useState<RiskAssessmentRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -91,13 +103,17 @@ export default function LcmsObligationDetail({
       api<{ rows: ResponsibilityRow[] }>(`/api/lcms/responsibilities?${query}`),
       api<{ rows: HistoryRow[] }>(`/api/lcms/history?${query}&limit=50`),
       api<{ rows: ActionRow[] }>("/api/lcms/actions"),
-    ]).then(([e, r, h, a]) => {
+      api<{ rows: RiskAssessmentRow[] }>(
+        `/api/lcms/risk-assessments?complianceItemId=${encodeURIComponent(item._id)}`
+      ),
+    ]).then(([e, r, h, a, risk]) => {
       if (e.status === "fulfilled") setEvidence(e.value.rows);
       if (r.status === "fulfilled") setResponsibilities(r.value.rows);
       if (h.status === "fulfilled") setHistory(h.value.rows);
       if (a.status === "fulfilled") {
         setActions(a.value.rows.filter((row) => row.obligationId === item._id));
       }
+      if (risk.status === "fulfilled") setRiskHistory(risk.value.rows);
       const failure = [e, r, h].find((result) => result.status === "rejected");
       if (failure && failure.status === "rejected") {
         const reason = failure.reason;
@@ -211,6 +227,41 @@ export default function LcmsObligationDetail({
                   <p className="text-sm text-slate-800">{row.personName || row.departmentName || "—"}</p>
                   <span className="badge bg-slate-100 text-slate-700">
                     {ROLE_LABELS[row.role] || row.role}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section>
+          <h3 className="text-sm font-semibold text-slate-900">Risk assessment history</h3>
+          {riskHistory.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500">No risk assessments recorded.</p>
+          ) : (
+            <ul className="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200">
+              {riskHistory.slice(0, 8).map((row) => (
+                <li key={row._id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                  <div>
+                    <p className="text-sm font-medium text-slate-800">
+                      {row.likelihood} × {row.impact} = {row.score}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {new Date(row.assessedAt).toLocaleString("en-GB")}
+                      {row.assessedByName ? ` · ${row.assessedByName}` : ""}
+                      {row.configSnapshot?.version ? ` · config v${row.configSnapshot.version}` : ""}
+                    </p>
+                  </div>
+                  <span
+                    className={`badge ${
+                      row.band === "red"
+                        ? "bg-red-100 text-red-700"
+                        : row.band === "amber"
+                          ? "bg-amber-100 text-amber-700"
+                          : "bg-emerald-100 text-emerald-700"
+                    }`}
+                  >
+                    {row.band}
                   </span>
                 </li>
               ))}

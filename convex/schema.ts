@@ -389,6 +389,25 @@ export default defineSchema(
     .index("by_org_code", ["orgId", "obligationCode"])
     .index("by_org_review", ["orgId", "nextReviewDate"]),
 
+  lcmsRiskConfigs: defineTable({
+    orgId: v.id("organizations"),
+    name: v.string(),
+    active: v.boolean(),
+    scaleMin: v.number(),
+    scaleMax: v.number(),
+    likelihoodLabels: v.array(v.string()),
+    impactLabels: v.array(v.string()),
+    greenMax: v.number(),
+    amberMax: v.number(),
+    version: v.number(),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_active", ["orgId", "active"])
+    .index("by_org_version", ["orgId", "version"]),
+
   lcmsRiskAssessments: defineTable({
     orgId: v.id("organizations"),
     complianceItemId: v.id("lcmsComplianceItems"),
@@ -396,6 +415,8 @@ export default defineSchema(
     impact: v.number(),
     score: v.number(),
     band: v.union(v.literal("green"), v.literal("amber"), v.literal("red")),
+    configId: v.optional(v.id("lcmsRiskConfigs")),
+    configSnapshot: v.optional(v.any()),
     assessedBy: v.id("users"),
     assessedAt: v.number(),
     note: v.optional(v.string()),
@@ -403,6 +424,88 @@ export default defineSchema(
     .index("by_org", ["orgId"])
     .index("by_org_item", ["orgId", "complianceItemId"])
     .index("by_org_item_assessed", ["orgId", "complianceItemId", "assessedAt"]),
+
+  lcmsAssessmentTemplates: defineTable({
+    orgId: v.id("organizations"),
+    name: v.string(),
+    description: v.optional(v.string()),
+    category: v.optional(v.string()),
+    version: v.number(),
+    active: v.boolean(),
+    questions: v.array(
+      v.object({
+        id: v.string(),
+        prompt: v.string(),
+        guidance: v.optional(v.string()),
+        weight: v.number(),
+        correctiveAction: v.optional(v.string()),
+      })
+    ),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_active", ["orgId", "active"]),
+
+  lcmsAssessments: defineTable({
+    orgId: v.id("organizations"),
+    templateId: v.id("lcmsAssessmentTemplates"),
+    templateVersion: v.number(),
+    title: v.string(),
+    period: v.string(),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("in_progress"),
+      v.literal("completed"),
+      v.literal("reviewed")
+    ),
+    departmentId: v.optional(v.id("departments")),
+    ownerPersonId: v.optional(v.id("lcmsPeople")),
+    obligationId: v.optional(v.id("lcmsComplianceItems")),
+    dueDate: v.optional(v.string()),
+    questionCount: v.number(),
+    answeredCount: v.number(),
+    score: v.optional(v.number()),
+    maxScore: v.optional(v.number()),
+    percentage: v.optional(v.number()),
+    riskBand: v.optional(v.union(v.literal("green"), v.literal("amber"), v.literal("red"))),
+    completedAt: v.optional(v.number()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_org_template", ["orgId", "templateId"])
+    .index("by_org_period", ["orgId", "period"]),
+
+  lcmsAssessmentAnswers: defineTable({
+    orgId: v.id("organizations"),
+    assessmentId: v.id("lcmsAssessments"),
+    questionId: v.string(),
+    prompt: v.string(),
+    weight: v.number(),
+    answer: v.union(
+      v.literal("yes"),
+      v.literal("partial"),
+      v.literal("no"),
+      v.literal("not_applicable")
+    ),
+    score: v.number(),
+    maxScore: v.number(),
+    notes: v.optional(v.string()),
+    evidenceDocumentId: v.optional(v.id("lcmsDocuments")),
+    actionId: v.optional(v.id("lcmsActions")),
+    answeredBy: v.optional(v.id("users")),
+    answeredAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_assessment", ["orgId", "assessmentId"])
+    .index("by_org_assessment_question", ["orgId", "assessmentId", "questionId"])
+    .index("by_org_action", ["orgId", "actionId"]),
 
   lcmsAudits: defineTable({
     orgId: v.id("organizations"),
