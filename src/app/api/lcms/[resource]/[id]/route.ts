@@ -4,6 +4,7 @@ import { handle, ok, readJson } from "@/lib/api";
 import { cx, secret, api, mapConvexError } from "@/lib/convex";
 import { requireLcmsPermission } from "@/lib/lcmsAccess";
 import { recordAudit } from "@/lib/audit";
+import { validateLcmsBody } from "@/lib/lcmsInput";
 
 export async function GET(
   _req: NextRequest,
@@ -92,6 +93,13 @@ export async function PATCH(
     if (!fn) throw new HttpError(404, "This LCMS record cannot be edited");
     const session = await guard(resource);
     const body = await readJson<Record<string, unknown>>(req);
+    validateLcmsBody(resource, body);
+    if (
+      resource === "policies" &&
+      (body.status === "approved" || body.status === "published")
+    ) {
+      await requireLcmsPermission("lcms-approve");
+    }
     try {
       await cx().mutation((api.lcms as any)[fn], {
         ...body,

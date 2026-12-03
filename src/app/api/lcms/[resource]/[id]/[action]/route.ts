@@ -4,6 +4,7 @@ import { handle, ok, readJson } from "@/lib/api";
 import { cx, secret, api, mapConvexError } from "@/lib/convex";
 import { requireLcmsPermission } from "@/lib/lcmsAccess";
 import { recordAudit } from "@/lib/audit";
+import { validateLcmsBody } from "@/lib/lcmsInput";
 
 /**
  * POST /api/lcms/<resource>/<id>/<action>
@@ -21,6 +22,7 @@ export async function POST(
   return handle(async () => {
     const { resource, id, action } = await ctx.params;
     const body = await readJson<Record<string, unknown>>(req);
+    validateLcmsBody(resource, body);
 
     let moduleKey = "";
     let fn = "";

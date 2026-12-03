@@ -3,6 +3,7 @@ import { handle, ok, readJson } from "@/lib/api";
 import { cx, secret, api, mapConvexError } from "@/lib/convex";
 import { requireLcmsPermission } from "@/lib/lcmsAccess";
 import { recordAudit } from "@/lib/audit";
+import { validateLcmsBody } from "@/lib/lcmsInput";
 
 const LIST: Record<string, string> = {
   licences: "listLicences",
@@ -92,6 +93,13 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ resource: 
     if (!fn) throw new Error("Unknown LCMS resource");
     const session = await guard(resource);
     const body = await readJson<Record<string, unknown>>(req);
+    validateLcmsBody(resource, body);
+    if (
+      resource === "policies" &&
+      (body.status === "approved" || body.status === "published")
+    ) {
+      await requireLcmsPermission("lcms-approve");
+    }
     try {
       const id = await cx().mutation((api.lcms as any)[fn], {
         ...body,

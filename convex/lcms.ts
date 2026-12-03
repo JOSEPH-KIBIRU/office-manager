@@ -97,6 +97,18 @@ function personName(people: Map<string, any>, id: any) {
   return id ? people.get(String(id))?.name ?? null : null;
 }
 
+function canViewDocument(doc: any, me: any, owner?: any) {
+  if (me.role === "admin") return true;
+  if (doc.visibility === "org") return true;
+  if (doc.visibility === "department") {
+    return !!doc.departmentId && doc.departmentId === me.departmentId;
+  }
+  if (doc.visibility === "restricted") {
+    return !!owner && owner.userId === me._id;
+  }
+  return false;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Overview                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -565,7 +577,7 @@ export const listDocuments = query({
   args: { secret: v.string(), orgId: v.id("organizations"), actorId: v.id("users") },
   handler: async (ctx, args) => {
     assertSecret(args.secret);
-    await actor(ctx, args.orgId, args.actorId);
+    const me = await actor(ctx, args.orgId, args.actorId);
     const [rows, versions, files, people, depts] = await Promise.all([
       ctx.db.query("lcmsDocuments").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
       ctx.db.query("lcmsDocumentVersions").withIndex("by_org", (q) => q.eq("orgId", args.orgId)).collect(),
@@ -579,6 +591,7 @@ export const listDocuments = query({
     for (const f of files) fCount.set(f.documentId as string, (fCount.get(f.documentId as string) ?? 0) + 1);
     return rows
       .filter((r) => !r.deletedAt)
+      .filter((r) => canViewDocument(r, me, r.ownerPersonId ? people.get(String(r.ownerPersonId)) : undefined))
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .map((r) => ({
         ...r,
@@ -594,9 +607,11 @@ export const getDocument = query({
   args: { secret: v.string(), orgId: v.id("organizations"), actorId: v.id("users"), id: v.id("lcmsDocuments") },
   handler: async (ctx, args) => {
     assertSecret(args.secret);
-    await actor(ctx, args.orgId, args.actorId);
+    const me = await actor(ctx, args.orgId, args.actorId);
     const doc = await ctx.db.get(args.id);
     if (!doc || doc.orgId !== args.orgId || doc.deletedAt) return null;
+    const owner = doc.ownerPersonId ? await ctx.db.get(doc.ownerPersonId) : undefined;
+    if (!canViewDocument(doc, me, owner)) return null;
     const [versions, files] = await Promise.all([
       ctx.db.query("lcmsDocumentVersions").withIndex("by_org_document", (q) => q.eq("orgId", args.orgId).eq("documentId", args.id)).collect(),
       ctx.db.query("lcmsDocumentFiles").withIndex("by_org_document", (q) => q.eq("orgId", args.orgId).eq("documentId", args.id)).collect(),

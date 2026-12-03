@@ -12,12 +12,16 @@ interface DocumentRow {
   type: string;
   visibility: string;
   status: string;
+  ownerPersonId: string | null;
+  departmentId: string | null;
   ownerName: string | null;
   departmentName: string | null;
   currentVersionId: string | null;
   versionCount: number;
   fileCount: number;
 }
+interface Person { _id: string; name: string }
+interface Dept { _id: string; name: string }
 interface FileRow {
   _id: string;
   fileKey: string;
@@ -36,11 +40,20 @@ interface DocumentDetail extends DocumentRow {
   versions: VersionRow[];
 }
 
-const EMPTY = { title: "", type: "evidence", visibility: "org", status: "active" };
+const EMPTY = {
+  title: "",
+  type: "evidence",
+  visibility: "org",
+  status: "active",
+  ownerPersonId: "",
+  departmentId: "",
+};
 
 export default function LcmsDocuments() {
   const { startUpload } = useUploadThing("lcmsDocument");
   const [rows, setRows] = useState<DocumentRow[]>([]);
+  const [people, setPeople] = useState<Person[]>([]);
+  const [departments, setDepartments] = useState<Dept[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState(EMPTY);
@@ -50,8 +63,14 @@ export default function LcmsDocuments() {
 
   async function load() {
     try {
-      const data = await api<{ rows: DocumentRow[] }>("/api/lcms/documents");
+      const [data, p, d] = await Promise.all([
+        api<{ rows: DocumentRow[] }>("/api/lcms/documents"),
+        api<{ rows: Person[] }>("/api/lcms/people"),
+        api<{ rows: Dept[] }>("/api/lcms/departments"),
+      ]);
       setRows(data.rows);
+      setPeople(p.rows);
+      setDepartments(d.rows);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load documents");
     }
@@ -63,7 +82,14 @@ export default function LcmsDocuments() {
     setBusy(true);
     setError(null);
     try {
-      await api("/api/lcms/documents", { method: "POST", json: form });
+      await api("/api/lcms/documents", {
+        method: "POST",
+        json: {
+          ...form,
+          ownerPersonId: form.ownerPersonId || undefined,
+          departmentId: form.departmentId || undefined,
+        },
+      });
       setCreating(false);
       setForm(EMPTY);
       await load();
@@ -196,6 +222,16 @@ export default function LcmsDocuments() {
                 <option value="org">Whole organisation</option>
                 <option value="department">Department</option>
                 <option value="restricted">Restricted</option>
+              </select>
+            </label>
+            <label><span className="label">Owner</span>
+              <select className="input" value={form.ownerPersonId} onChange={(e) => setForm({ ...form, ownerPersonId: e.target.value })}>
+                <option value="">—</option>{people.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
+              </select>
+            </label>
+            <label><span className="label">Department</span>
+              <select className="input" value={form.departmentId} onChange={(e) => setForm({ ...form, departmentId: e.target.value })}>
+                <option value="">—</option>{departments.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
               </select>
             </label>
             <div className="flex justify-end gap-2">

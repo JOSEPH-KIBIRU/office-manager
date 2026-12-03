@@ -184,6 +184,71 @@ describe("LCMS tenant isolation and core records", () => {
     expect(canceled?.status).toBe("canceled");
   });
 
+  it("hides restricted document metadata from non-owners", async () => {
+    const { t, orgA, userA } = await setup();
+    const owner = await t.run((ctx) =>
+      ctx.db.insert("users", {
+        orgId: orgA,
+        name: "Owner",
+        email: "owner@a.test",
+        passwordHash: "x",
+        role: "employee",
+        leaveBalance: 21,
+        mustChangePassword: false,
+        active: true,
+        createdAt: Date.now(),
+      })
+    );
+    const other = await t.run((ctx) =>
+      ctx.db.insert("users", {
+        orgId: orgA,
+        name: "Other",
+        email: "other@a.test",
+        passwordHash: "x",
+        role: "employee",
+        leaveBalance: 21,
+        mustChangePassword: false,
+        active: true,
+        createdAt: Date.now(),
+      })
+    );
+    const person = await t.mutation(api.lcms.createPerson, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      name: "Document owner",
+      userId: owner,
+    });
+    const doc = await t.mutation(api.lcms.createDocument, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: userA,
+      title: "Restricted evidence",
+      type: "evidence",
+      visibility: "restricted",
+      ownerPersonId: person,
+    });
+    const asOwner = await t.query(api.lcms.listDocuments, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: owner,
+    });
+    const asOther = await t.query(api.lcms.listDocuments, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: other,
+    });
+    expect(asOwner.map((d: any) => d._id)).toContain(doc);
+    expect(asOther.map((d: any) => d._id)).not.toContain(doc);
+    const detail = await t.query(api.lcms.getDocument, {
+      secret: SECRET,
+      orgId: orgA,
+      actorId: other,
+      id: doc,
+    });
+    expect(detail).toBeNull();
+  });
+
   it("stores document versions and rejects a foreign file key", async () => {
     const { t, orgA, orgB, userA } = await setup();
     const doc = await t.mutation(api.lcms.createDocument, {
