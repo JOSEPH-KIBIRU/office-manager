@@ -125,6 +125,12 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: "Legal & Compliance",
+    items: [
+      { href: "/lcms", label: "Compliance", icon: "⚖️", roles: ["admin", "secretary", "manager", "employee"], module: "lcms" },
+    ],
+  },
+  {
     title: "Company",
     items: [
       { href: "/organization", label: "Branding & Company", icon: "🎨", roles: ["admin", "secretary"], module: "organization" },

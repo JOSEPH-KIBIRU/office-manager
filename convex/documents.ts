@@ -79,6 +79,7 @@ export const createDocument = mutation({
   handler: async (ctx, args) => {
     assertSecret(args.secret);
     if (!args.title.trim()) throw new Error("Document title is required");
+    if (args.userId) await requireMember(ctx, args.orgId, args.userId);
     return ctx.db.insert("documents", {
       orgId: args.orgId,
       userId: args.userId,
@@ -157,14 +158,21 @@ export const deleteDocument = mutation({
   },
 });
 
-/** Documents expiring within `withinDays` (or already expired), across all orgs. */
+/** Documents expiring within `withinDays` (or already expired), for one org or all orgs. */
 export const expiringSoon = query({
-  args: { secret: v.string(), withinDays: v.number(), now: v.number() },
+  args: {
+    secret: v.string(),
+    withinDays: v.number(),
+    now: v.number(),
+    orgId: v.optional(v.id("organizations")),
+  },
   handler: async (ctx, args) => {
     assertSecret(args.secret);
     const today = new Date(args.now).toISOString().slice(0, 10);
     const cutoff = new Date(args.now + args.withinDays * DAY).toISOString().slice(0, 10);
-    const rows = await ctx.db.query("documents").collect();
+    const rows = args.orgId
+      ? await ctx.db.query("documents").withIndex("by_org", (q) => q.eq("orgId", args.orgId!)).collect()
+      : await ctx.db.query("documents").collect();
     const out: Array<{
       id: string;
       orgId: string;

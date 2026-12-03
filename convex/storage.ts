@@ -29,7 +29,13 @@ export const registerFile = mutation({
       v.union(v.literal("pending"), v.literal("clean"), v.literal("infected"), v.literal("error"))
     ),
     scanReason: v.optional(v.string()),
-    kind: v.union(v.literal("logo"), v.literal("minutes"), v.literal("task"), v.literal("other")),
+    kind: v.union(
+      v.literal("logo"),
+      v.literal("minutes"),
+      v.literal("task"),
+      v.literal("lcms"),
+      v.literal("other")
+    ),
   },
   handler: async (ctx, args) => {
     assertSecret(args.secret);

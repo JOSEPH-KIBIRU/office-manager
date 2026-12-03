@@ -1,4 +1,5 @@
 import { requirePermission } from "./permissionGuard";
+import { requireLcmsPermission } from "./lcmsAccess";
 
 /**
  * Enforce module-level access for an uploaded file.
@@ -17,6 +18,9 @@ export async function requireFileKindAccess(kind: string | null | undefined): Pr
       return;
     case "minutes":
       await requirePermission("minutes", ["admin", "secretary"]);
+      return;
+    case "lcms":
+      await requireLcmsPermission("lcms-documents");
       return;
     default:
       await requirePermission("documents", ["admin", "secretary", "manager"]);

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getValidatedSessionUser } from "@/lib/sessionValidation";
 import { subscriptionWarning, subscriptionBlocked } from "@/lib/subscription";
+import { getLcmsAccess } from "@/lib/lcmsAccess";
 import SubscriptionBanner from "@/components/SubscriptionBanner";
 import Sidebar from "@/components/Sidebar";
 import NotificationBell from "@/components/NotificationBell";
@@ -34,7 +35,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Block past-due/canceled/expired-trial companies (superadmins impersonating
   // for support are exempt). The blocking page shows the banner + status.
   if (!live.impersonating && subscriptionBlocked(user.subscription)) {
-    redirect("/subscription-required");
+    // A tenant may have an independent LCMS subscription while its core
+    // Office Manager plan is paused. LCMS must keep working; core APIs remain
+    // blocked by requireUser/requirePermission.
+    const lcms = await getLcmsAccess();
+    if (!lcms) redirect("/subscription-required");
   }
   const subscriptionNotice = subscriptionWarning(user.subscription);
 

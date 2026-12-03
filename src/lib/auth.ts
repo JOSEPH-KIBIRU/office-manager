@@ -80,13 +80,41 @@ export async function clearSessionCookie() {
   }
 }
 
-export async function requireUser(roles?: Role[]): Promise<SessionPayload> {
+async function loadValidatedSession(roles?: Role[]) {
   const session = await getSession();
   if (!session || !session.orgId) throw new HttpError(401, "Not authenticated");
   // Re-validate against the database: a deactivated/deleted user or a session
   // invalidated by a password/role change must not keep working until JWT expiry.
   const user = await getValidatedSessionUser(session);
   if (!user) throw new HttpError(401, "Your session is no longer valid. Please sign in again.");
+  if (roles && roles.length > 0 && !roles.includes(user.role)) {
+    throw new HttpError(403, "You do not have permission to perform this action");
+  }
+  return {
+    session,
+    user,
+    live: {
+      ...session,
+      role: user.role,
+      name: user.name,
+      email: user.email,
+      sessionVersion: user.sessionVersion,
+    } satisfies SessionPayload,
+  };
+}
+
+/**
+ * Authenticated, database-validated user without the core Office Manager
+ * subscription gate. This exists for independently subscribed modules (LCMS),
+ * which have their own entitlement check. Do not use it for core modules.
+ */
+export async function requireAuthenticatedUser(roles?: Role[]): Promise<SessionPayload> {
+  const { live } = await loadValidatedSession(roles);
+  return live;
+}
+
+export async function requireUser(roles?: Role[]): Promise<SessionPayload> {
+  const { session, user, live } = await loadValidatedSession(roles);
   if (
     !session.impersonating &&
     user.role !== "super_admin" &&
@@ -94,16 +122,7 @@ export async function requireUser(roles?: Role[]): Promise<SessionPayload> {
   ) {
     throw new HttpError(402, "Your company's subscription is inactive. Please contact your provider.");
   }
-  if (roles && roles.length > 0 && !roles.includes(user.role)) {
-    throw new HttpError(403, "You do not have permission to perform this action");
-  }
-  return {
-    ...session,
-    role: user.role,
-    name: user.name,
-    email: user.email,
-    sessionVersion: user.sessionVersion,
-  };
+  return live;
 }
 
 export async function startImpersonation(

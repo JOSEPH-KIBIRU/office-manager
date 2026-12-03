@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     }>(req);
     requireFields(body, ["key", "encKey", "iv", "name"]);
     const kind =
-      body.kind === "task" || body.kind === "minutes" || body.kind === "logo"
+      body.kind === "task" || body.kind === "minutes" || body.kind === "logo" || body.kind === "lcms"
         ? body.kind
         : "other";
 

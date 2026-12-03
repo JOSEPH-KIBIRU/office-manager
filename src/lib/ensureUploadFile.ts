@@ -22,7 +22,7 @@ export interface EnsuredUpload {
 export async function ensureUploadFileRegistered(opts: {
   key: string;
   orgId: string;
-  kind: "logo" | "minutes" | "task" | "other";
+  kind: "logo" | "minutes" | "task" | "lcms" | "other";
   name?: string;
   type?: string;
 }): Promise<EnsuredUpload | null> {

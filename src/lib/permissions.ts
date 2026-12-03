@@ -66,7 +66,18 @@ export type ModuleKey =
   | "organization"
   | "audit-log"
   | "documents"
-  | "profile";
+  | "profile"
+  // Legal Compliance Management System (LCMS) — opt-in add-on.
+  | "lcms"
+  | "lcms-register"
+  | "lcms-policies"
+  | "lcms-approve"
+  | "lcms-documents"
+  | "lcms-risk"
+  | "lcms-audits"
+  | "lcms-reports"
+  | "lcms-settings"
+  | "lcms-calendar";
 
 export interface ModuleDef {
   key: ModuleKey;
@@ -136,9 +147,45 @@ export const MODULES: ModuleDef[] = [
   { key: "audit-log", label: "Audit log", group: "Company", platformOnly: true },
   { key: "documents", label: "Documents", group: "Company" },
   { key: "profile", label: "My Profile", group: "Company" },
+  // LCMS is deliberately a separate group so it can be enabled/disabled as a
+  // standalone product without touching the core Office Manager modules.
+  { key: "lcms", label: "Compliance overview", group: "Legal & Compliance" },
+  { key: "lcms-register", label: "Licences & permits", group: "Legal & Compliance" },
+  { key: "lcms-policies", label: "Policies", group: "Legal & Compliance" },
+  { key: "lcms-approve", label: "Approve compliance records", group: "Legal & Compliance" },
+  { key: "lcms-documents", label: "Compliance documents", group: "Legal & Compliance" },
+  { key: "lcms-risk", label: "Risk matrix", group: "Legal & Compliance" },
+  { key: "lcms-audits", label: "Compliance audits", group: "Legal & Compliance" },
+  { key: "lcms-reports", label: "Compliance reports", group: "Legal & Compliance" },
+  { key: "lcms-settings", label: "LCMS settings", group: "Legal & Compliance" },
+  { key: "lcms-calendar", label: "Compliance calendar", group: "Legal & Compliance" },
 ];
 
 export const ALL_MODULE_KEYS: ModuleKey[] = MODULES.map((m) => m.key);
+
+/** Modules that belong to the LCMS add-on. */
+export const LCMS_MODULE_KEYS: ModuleKey[] = [
+  "lcms",
+  "lcms-register",
+  "lcms-policies",
+  "lcms-approve",
+  "lcms-documents",
+  "lcms-risk",
+  "lcms-audits",
+  "lcms-reports",
+  "lcms-settings",
+  "lcms-calendar",
+];
+
+/**
+ * Existing Office Manager modules. When an organisation has no explicit
+ * `enabledModules` cap, this is the effective cap. That keeps every existing
+ * tenant on exactly the modules they had before LCMS existed, and makes LCMS
+ * opt-in: an explicit cap must include the LCMS keys.
+ */
+export const CORE_MODULE_KEYS: ModuleKey[] = ALL_MODULE_KEYS.filter(
+  (key) => !LCMS_MODULE_KEYS.includes(key)
+);
 
 /** Display order of module groups (shared by the permissions, features and modules pages). */
 export const GROUP_ORDER = [
@@ -149,6 +196,7 @@ export const GROUP_ORDER = [
   "Controls",
   "Finance",
   "Healthcare",
+  "Legal & Compliance",
   "Reporting",
   "Operations",
   "Company",

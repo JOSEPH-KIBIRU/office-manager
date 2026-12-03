@@ -51,6 +51,20 @@ const FK: Record<string, string[]> = {
   visitors: ["visitorTo"],
   patients: ["createdBy"],
   patientConsultations: ["patientId", "recordedBy", "journalId"],
+  lcmsPeople: ["departmentId", "userId"],
+  lcmsDepartmentRoles: ["departmentId", "personId"],
+  lcmsDocuments: ["departmentId", "ownerPersonId"],
+  lcmsDocumentVersions: ["documentId", "createdBy", "approvedBy"],
+  lcmsDocumentFiles: ["documentId", "versionId", "uploadedBy"],
+  lcmsLicences: ["departmentId", "ownerPersonId", "documentId", "createdBy"],
+  lcmsPolicies: ["departmentId", "ownerPersonId", "approverPersonId", "createdBy"],
+  lcmsPolicyVersions: ["policyId", "createdBy", "approvedBy"],
+  lcmsComplianceItems: ["departmentId", "ownerPersonId", "currentDocumentId", "createdBy"],
+  lcmsRiskAssessments: ["complianceItemId", "assessedBy"],
+  lcmsAudits: ["auditorPersonId", "createdBy"],
+  lcmsFindings: ["auditId", "complianceItemId", "ownerPersonId", "evidenceDocumentId", "createdBy"],
+  lcmsActions: ["findingId", "ownerPersonId", "createdBy"],
+  lcmsEvents: ["ownerPersonId", "departmentId", "createdBy"],
 };
 
 /** Dependency order for rebuilding (referenced tables must come first). */
@@ -92,6 +106,21 @@ const RESTORE_ORDER = [
   "calendarEvents",
   "calendarSyncJobs",
   "visitors",
+  // LCMS (restore order: people/departments before records; files last).
+  "lcmsPeople",
+  "lcmsDepartmentRoles",
+  "lcmsDocuments",
+  "lcmsDocumentVersions",
+  "lcmsDocumentFiles",
+  "lcmsLicences",
+  "lcmsPolicies",
+  "lcmsPolicyVersions",
+  "lcmsComplianceItems",
+  "lcmsRiskAssessments",
+  "lcmsAudits",
+  "lcmsFindings",
+  "lcmsActions",
+  "lcmsEvents",
 ] as const;
 
 /** Blobs that cannot be restored (only URLs were exported) — skip them. */

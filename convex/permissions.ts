@@ -94,10 +94,13 @@ export const setRolePermissions = mutation({
       throw new Error("Unknown role");
     }
 
-    // Never allow granting beyond the platform cap.
+    // Never allow granting beyond the platform cap. With no explicit cap,
+    // legacy tenants keep their pre-LCMS modules; LCMS is opt-in only.
     const enabled = Array.isArray(org.enabledModules) ? org.enabledModules : null;
     let clean = Array.from(new Set(args.permissions)).filter((p) => p.length > 0);
-    if (enabled) clean = clean.filter((p) => enabled.includes(p));
+    clean = enabled
+      ? clean.filter((p) => enabled.includes(p))
+      : clean.filter((p) => !p.startsWith("lcms"));
 
     const existing = { ...(org.rolePermissions ?? {}) } as Record<string, string[]>;
     existing[args.role] = clean;

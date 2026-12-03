@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PageHeader, Alert, api } from "@/components/ui";
 import { useToast } from "@/components/toast";
-import { MODULES, GROUP_ORDER } from "@/lib/permissions";
+import { MODULES, GROUP_ORDER, CORE_MODULE_KEYS } from "@/lib/permissions";
 
 interface Company {
   id: string;
@@ -37,7 +37,9 @@ export default function FeaturesPage() {
     setSelectedId(c.id);
     if (c.enabledModules === null) {
       setAllEnabled(true);
-      setEnabled(new Set(MODULES.map((m) => m.key)));
+      // No explicit cap means all pre-LCMS modules. LCMS must be ticked
+      // explicitly, so it is never silently enabled for existing tenants.
+      setEnabled(new Set(CORE_MODULE_KEYS));
     } else {
       setAllEnabled(false);
       setEnabled(new Set(c.enabledModules));
@@ -50,6 +52,9 @@ export default function FeaturesPage() {
   }
 
   function toggle(key: string) {
+    // Any explicit change needs an explicit cap so it is not lost when
+    // "all core modules" is checked.
+    if (allEnabled) setAllEnabled(false);
     setEnabled((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -63,7 +68,7 @@ export default function FeaturesPage() {
     setBusy(true);
     setError(null);
     try {
-      const modules = allEnabled ? null : Array.from(enabled);
+      const modules = allEnabled ? [...CORE_MODULE_KEYS] : Array.from(enabled);
       await api("/api/admin/features", { method: "PATCH", json: { orgId: selectedId, modules } });
       setCompanies((prev) =>
         prev.map((c) => (c.id === selectedId ? { ...c, enabledModules: modules } : c))
@@ -123,7 +128,7 @@ export default function FeaturesPage() {
                   onChange={(e) => setAllEnabled(e.target.checked)}
                   className="h-4 w-4"
                 />
-                All modules enabled (unrestricted)
+                All core modules enabled (unrestricted)
               </label>
 
               {!allEnabled && (

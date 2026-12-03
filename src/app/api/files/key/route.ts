@@ -50,6 +50,20 @@ export async function GET(req: NextRequest) {
   }
   try {
     await requireFileKindAccess(row.kind);
+    if (row.kind === "lcms") {
+      const access = await cx().query(api.lcms.fileAccess, {
+        secret: secret(),
+        orgId: session.orgId as never,
+        actorId: session.id as never,
+        fileKey: key,
+      });
+      if (!access || (access as { restricted?: boolean }).restricted) {
+        return NextResponse.json(
+          { error: "You do not have permission to access this document" },
+          { status: 403, headers: NO_STORE }
+        );
+      }
+    }
   } catch {
     return NextResponse.json(
       { error: "You do not have permission to access this file" },

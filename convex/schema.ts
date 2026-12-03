@@ -183,6 +183,339 @@ export default defineSchema(
     .index("by_org", ["orgId"])
     .index("by_org_expiry", ["orgId", "expiryDate"]),
 
+  // ---------------------------------------------------------------------------
+  // LCMS (Legal Compliance Management System) — opt-in, org-scoped add-on.
+  // Kept separate from the generic documents table so legal records can have
+  // immutable versions, approvals, evidence files and a tenant-scoped audit trail.
+  // ---------------------------------------------------------------------------
+
+  lcmsLicences: defineTable({
+    orgId: v.id("organizations"),
+    title: v.string(),
+    authority: v.optional(v.string()),
+    licenceNumber: v.optional(v.string()),
+    category: v.optional(v.string()),
+    departmentId: v.optional(v.id("departments")),
+    ownerPersonId: v.optional(v.id("lcmsPeople")),
+    issueDate: v.optional(v.string()),
+    expiryDate: v.optional(v.string()),
+    renewalDate: v.optional(v.string()),
+    status: v.union(
+      v.literal("active"),
+      v.literal("expiring"),
+      v.literal("expired"),
+      v.literal("suspended"),
+      v.literal("revoked")
+    ),
+    riskLikelihood: v.optional(v.number()),
+    riskImpact: v.optional(v.number()),
+    riskScore: v.optional(v.number()),
+    riskBand: v.optional(v.union(v.literal("green"), v.literal("amber"), v.literal("red"))),
+    reminderDays: v.optional(v.number()),
+    documentId: v.optional(v.id("lcmsDocuments")),
+    notes: v.optional(v.string()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    deletedAt: v.optional(v.number()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_expiry", ["orgId", "expiryDate"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_org_department", ["orgId", "departmentId"])
+    .index("by_org_owner", ["orgId", "ownerPersonId"])
+    .index("by_org_band", ["orgId", "riskBand"]),
+
+  lcmsPolicies: defineTable({
+    orgId: v.id("organizations"),
+    code: v.optional(v.string()),
+    title: v.string(),
+    category: v.optional(v.string()),
+    departmentId: v.optional(v.id("departments")),
+    ownerPersonId: v.optional(v.id("lcmsPeople")),
+    approverPersonId: v.optional(v.id("lcmsPeople")),
+    status: v.union(
+      v.literal("draft"),
+      v.literal("in_review"),
+      v.literal("approved"),
+      v.literal("published"),
+      v.literal("retired")
+    ),
+    currentVersionNumber: v.optional(v.number()),
+    currentVersionId: v.optional(v.id("lcmsPolicyVersions")),
+    effectiveDate: v.optional(v.string()),
+    reviewDate: v.optional(v.string()),
+    nextReviewDate: v.optional(v.string()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    deletedAt: v.optional(v.number()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_org_review", ["orgId", "nextReviewDate"])
+    .index("by_org_department", ["orgId", "departmentId"]),
+
+  lcmsPolicyVersions: defineTable({
+    orgId: v.id("organizations"),
+    policyId: v.id("lcmsPolicies"),
+    versionNumber: v.number(),
+    content: v.string(),
+    changeNote: v.optional(v.string()),
+    status: v.union(v.literal("draft"), v.literal("approved"), v.literal("superseded")),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    approvedBy: v.optional(v.id("users")),
+    approvedAt: v.optional(v.number()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_policy", ["orgId", "policyId"])
+    .index("by_org_policy_version", ["orgId", "policyId", "versionNumber"]),
+
+  lcmsDocuments: defineTable({
+    orgId: v.id("organizations"),
+    title: v.string(),
+    type: v.union(
+      v.literal("licence"),
+      v.literal("policy"),
+      v.literal("evidence"),
+      v.literal("audit"),
+      v.literal("other")
+    ),
+    departmentId: v.optional(v.id("departments")),
+    ownerPersonId: v.optional(v.id("lcmsPeople")),
+    linkedEntityType: v.optional(v.string()),
+    linkedEntityId: v.optional(v.string()),
+    visibility: v.union(v.literal("org"), v.literal("department"), v.literal("restricted")),
+    status: v.union(v.literal("draft"), v.literal("active"), v.literal("archived")),
+    currentVersionId: v.optional(v.id("lcmsDocumentVersions")),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    deletedAt: v.optional(v.number()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_entity", ["orgId", "linkedEntityType", "linkedEntityId"])
+    .index("by_org_department", ["orgId", "departmentId"])
+    .index("by_org_status", ["orgId", "status"]),
+
+  lcmsDocumentVersions: defineTable({
+    orgId: v.id("organizations"),
+    documentId: v.id("lcmsDocuments"),
+    versionNumber: v.number(),
+    changeNote: v.optional(v.string()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    approvedBy: v.optional(v.id("users")),
+    approvedAt: v.optional(v.number()),
+    isCurrent: v.boolean(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_document", ["orgId", "documentId"])
+    .index("by_org_document_version", ["orgId", "documentId", "versionNumber"]),
+
+  lcmsDocumentFiles: defineTable({
+    orgId: v.id("organizations"),
+    documentId: v.id("lcmsDocuments"),
+    versionId: v.id("lcmsDocumentVersions"),
+    fileKey: v.string(),
+    fileName: v.string(),
+    mimeType: v.optional(v.string()),
+    size: v.optional(v.number()),
+    checksum: v.optional(v.string()),
+    uploadedBy: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_document", ["orgId", "documentId"])
+    .index("by_org_version", ["orgId", "versionId"])
+    .index("by_org_file_key", ["orgId", "fileKey"]),
+
+  lcmsComplianceItems: defineTable({
+    orgId: v.id("organizations"),
+    requirement: v.string(),
+    description: v.optional(v.string()),
+    category: v.optional(v.string()),
+    departmentId: v.optional(v.id("departments")),
+    ownerPersonId: v.optional(v.id("lcmsPeople")),
+    frequency: v.union(
+      v.literal("one_off"),
+      v.literal("monthly"),
+      v.literal("quarterly"),
+      v.literal("annual"),
+      v.literal("biennial"),
+      v.literal("continuous")
+    ),
+    dueDate: v.optional(v.string()),
+    nextReviewDate: v.optional(v.string()),
+    status: v.union(
+      v.literal("compliant"),
+      v.literal("at_risk"),
+      v.literal("non_compliant"),
+      v.literal("not_assessed")
+    ),
+    likelihood: v.optional(v.number()),
+    impact: v.optional(v.number()),
+    score: v.optional(v.number()),
+    band: v.optional(v.union(v.literal("green"), v.literal("amber"), v.literal("red"))),
+    lastAssessedAt: v.optional(v.number()),
+    currentDocumentId: v.optional(v.id("lcmsDocuments")),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    deletedAt: v.optional(v.number()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_due", ["orgId", "dueDate"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_org_band", ["orgId", "band"])
+    .index("by_org_department", ["orgId", "departmentId"])
+    .index("by_org_owner", ["orgId", "ownerPersonId"]),
+
+  lcmsRiskAssessments: defineTable({
+    orgId: v.id("organizations"),
+    complianceItemId: v.id("lcmsComplianceItems"),
+    likelihood: v.number(),
+    impact: v.number(),
+    score: v.number(),
+    band: v.union(v.literal("green"), v.literal("amber"), v.literal("red")),
+    assessedBy: v.id("users"),
+    assessedAt: v.number(),
+    note: v.optional(v.string()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_item", ["orgId", "complianceItemId"])
+    .index("by_org_item_assessed", ["orgId", "complianceItemId", "assessedAt"]),
+
+  lcmsAudits: defineTable({
+    orgId: v.id("organizations"),
+    title: v.string(),
+    auditType: v.union(v.literal("internal"), v.literal("external"), v.literal("regulatory")),
+    scope: v.optional(v.string()),
+    auditorName: v.optional(v.string()),
+    auditorPersonId: v.optional(v.id("lcmsPeople")),
+    startDate: v.string(),
+    endDate: v.optional(v.string()),
+    status: v.union(
+      v.literal("planned"),
+      v.literal("in_progress"),
+      v.literal("completed"),
+      v.literal("closed")
+    ),
+    overallRating: v.optional(v.string()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    deletedAt: v.optional(v.number()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_org_start", ["orgId", "startDate"]),
+
+  lcmsFindings: defineTable({
+    orgId: v.id("organizations"),
+    auditId: v.id("lcmsAudits"),
+    complianceItemId: v.optional(v.id("lcmsComplianceItems")),
+    finding: v.string(),
+    severity: v.union(v.literal("low"), v.literal("medium"), v.literal("high"), v.literal("critical")),
+    ownerPersonId: v.optional(v.id("lcmsPeople")),
+    dueDate: v.optional(v.string()),
+    status: v.union(v.literal("open"), v.literal("in_progress"), v.literal("closed")),
+    evidenceDocumentId: v.optional(v.id("lcmsDocuments")),
+    closedAt: v.optional(v.number()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_audit", ["orgId", "auditId"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_org_due", ["orgId", "dueDate"])
+    .index("by_org_owner", ["orgId", "ownerPersonId"]),
+
+  lcmsActions: defineTable({
+    orgId: v.id("organizations"),
+    findingId: v.optional(v.id("lcmsFindings")),
+    title: v.string(),
+    description: v.optional(v.string()),
+    ownerPersonId: v.optional(v.id("lcmsPeople")),
+    dueDate: v.optional(v.string()),
+    status: v.union(v.literal("open"), v.literal("in_progress"), v.literal("completed"), v.literal("verified")),
+    completedAt: v.optional(v.number()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_finding", ["orgId", "findingId"])
+    .index("by_org_status", ["orgId", "status"])
+    .index("by_org_due", ["orgId", "dueDate"])
+    .index("by_org_owner", ["orgId", "ownerPersonId"]),
+
+  lcmsPeople: defineTable({
+    orgId: v.id("organizations"),
+    name: v.string(),
+    email: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    title: v.optional(v.string()),
+    departmentId: v.optional(v.id("departments")),
+    userId: v.optional(v.id("users")),
+    active: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_email", ["orgId", "email"])
+    .index("by_org_department", ["orgId", "departmentId"])
+    .index("by_org_user", ["orgId", "userId"]),
+
+  lcmsDepartmentRoles: defineTable({
+    orgId: v.id("organizations"),
+    departmentId: v.id("departments"),
+    personId: v.id("lcmsPeople"),
+    role: v.union(v.literal("head"), v.literal("compliance_lead"), v.literal("approver"), v.literal("viewer")),
+    createdAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_department", ["orgId", "departmentId"])
+    .index("by_org_person", ["orgId", "personId"]),
+
+  lcmsEvents: defineTable({
+    orgId: v.id("organizations"),
+    title: v.string(),
+    type: v.union(v.literal("inspection"), v.literal("audit"), v.literal("training"), v.literal("review"), v.literal("other")),
+    date: v.string(),
+    endDate: v.optional(v.string()),
+    ownerPersonId: v.optional(v.id("lcmsPeople")),
+    departmentId: v.optional(v.id("departments")),
+    linkedEntityType: v.optional(v.string()),
+    linkedEntityId: v.optional(v.string()),
+    status: v.union(v.literal("planned"), v.literal("completed"), v.literal("cancelled")),
+    notes: v.optional(v.string()),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_date", ["orgId", "date"])
+    .index("by_org_status", ["orgId", "status"]),
+
+  lcmsReminderLog: defineTable({
+    orgId: v.id("organizations"),
+    entityType: v.string(),
+    entityId: v.string(),
+    kind: v.string(),
+    channel: v.union(v.literal("email"), v.literal("sms"), v.literal("in_app")),
+    recipient: v.string(),
+    dedupeKey: v.string(),
+    sentAt: v.number(),
+    status: v.union(v.literal("sent"), v.literal("failed"), v.literal("skipped")),
+    error: v.optional(v.string()),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_entity", ["orgId", "entityType", "entityId"])
+    .index("by_dedupe", ["dedupeKey"])
+    .index("by_org_sent", ["orgId", "sentAt"]),
+
   checklistItems: defineTable({
     orgId: v.id("organizations"),
     userId: v.id("users"),
@@ -304,6 +637,26 @@ export default defineSchema(
     userCount: v.number(),
     startedAt: v.number(),
   }).index("by_org", ["orgId"]),
+
+  // Independently billed add-on modules (currently LCMS). Kept separate from
+  // the core Office Manager subscription so a module can be active, past due
+  // or canceled without blocking unrelated modules.
+  moduleSubscriptions: defineTable({
+    orgId: v.id("organizations"),
+    module: v.string(),
+    plan: v.string(),
+    status: v.union(v.literal("trial"), v.literal("active"), v.literal("past_due"), v.literal("canceled")),
+    trialEndsAt: v.optional(v.number()),
+    currentPeriodEnd: v.optional(v.number()),
+    pastDueSince: v.optional(v.number()),
+    cancelAtPeriodEnd: v.boolean(),
+    seats: v.optional(v.number()),
+    startedAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_org", ["orgId"])
+    .index("by_org_module", ["orgId", "module"])
+    .index("by_module_status", ["module", "status"]),
 
   rateLimitBuckets: defineTable({
     key: v.string(),
@@ -655,7 +1008,13 @@ export default defineSchema(
       v.union(v.literal("pending"), v.literal("clean"), v.literal("infected"), v.literal("error"))
     ),
     scanReason: v.optional(v.string()),
-    kind: v.union(v.literal("logo"), v.literal("minutes"), v.literal("task"), v.literal("other")),
+    kind: v.union(
+      v.literal("logo"),
+      v.literal("minutes"),
+      v.literal("task"),
+      v.literal("lcms"),
+      v.literal("other")
+    ),
     createdAt: v.number(),
   })
     .index("by_org", ["orgId"])

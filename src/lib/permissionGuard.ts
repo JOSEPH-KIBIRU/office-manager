@@ -4,7 +4,12 @@ import { getValidatedSessionUser } from "./sessionValidation";
 import { subscriptionBlocked } from "./subscription";
 import type { SessionPayload } from "./types";
 import { cx, secret, api } from "./convex";
-import { resolveRolePermissions, ALL_MODULE_KEYS, ORG_ROLES, type OrgRole } from "./permissions";
+import {
+  resolveRolePermissions,
+  CORE_MODULE_KEYS,
+  ORG_ROLES,
+  type OrgRole,
+} from "./permissions";
 
 type Access = { enabled: string[] | null; granted: string[] | null };
 
@@ -30,13 +35,13 @@ function capByEnabled(base: string[], enabled: string[] | null): string[] {
  * saved grants) intersected with the platform feature cap.
  */
 export async function getEffectivePermissions(orgId: string, role: string): Promise<string[]> {
-  if (role === "admin") {
-    const { enabled } = await resolveAccess(orgId, role);
-    return capByEnabled([...ALL_MODULE_KEYS], enabled);
-  }
   const { enabled, granted } = await resolveAccess(orgId, role);
+  // A missing cap means "all pre-LCMS modules". LCMS is opt-in and only
+  // appears when the platform explicitly adds its keys to enabledModules.
+  const cap = enabled ?? CORE_MODULE_KEYS;
+  if (role === "admin") return [...cap];
   const base = granted ?? resolveRolePermissions(role as OrgRole, {});
-  return capByEnabled(base, enabled);
+  return capByEnabled(base, cap);
 }
 
 /**
@@ -83,9 +88,10 @@ export async function requirePermission(
 
   const { enabled, granted } = await resolveAccess(session.orgId, role);
   const isCustom = !BUILTIN_ROLES.has(role);
+  const cap = enabled ?? CORE_MODULE_KEYS;
 
   // Platform cap — the hard ceiling for every role, admin included.
-  if (enabled && !enabled.includes(module)) {
+  if (!cap.includes(module)) {
     throw new HttpError(403, "This module is not available on your plan");
   }
   if (role === "admin") return live;

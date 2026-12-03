@@ -10,8 +10,12 @@ const NOTICE_DAYS = 30;
 /** Daily: notify admins about staff/company documents expiring within 30 days. */
 export async function POST(req: NextRequest) {
   return handle(async () => {
+    // Cron runs across all organisations. A manual trigger from the app is
+    // scoped to the caller's own organisation.
+    let orgId: string | undefined;
     if (!cronAuthorized(req)) {
-      await requireUser(["admin"]);
+      const session = await requireUser(["admin"]);
+      orgId = session.orgId;
     }
 
     let rows;
@@ -20,6 +24,7 @@ export async function POST(req: NextRequest) {
         secret: secret(),
         withinDays: NOTICE_DAYS,
         now: Date.now(),
+        orgId: orgId as never,
       });
     } catch (e) {
       return mapConvexError(e);

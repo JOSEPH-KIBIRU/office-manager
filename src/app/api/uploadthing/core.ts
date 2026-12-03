@@ -1,5 +1,6 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { requirePermission } from "@/lib/permissionGuard";
+import { requireLcmsPermission } from "@/lib/lcmsAccess";
 import { cx, secret, api } from "@/lib/convex";
 
 const f = createUploadthing();
@@ -11,7 +12,7 @@ const LOGO_EXTS = [".png", ".jpg", ".jpeg", ".svg", ".webp"];
 const privateAcl = process.env.UPLOADTHING_PRIVATE === "true";
 const acl = privateAcl ? ({ acl: "private" } as const) : {};
 
-type UploadKind = "logo" | "minutes" | "task" | "other";
+type UploadKind = "logo" | "minutes" | "task" | "lcms" | "other";
 interface UploadMeta {
   orgId: string;
   userId: string;
@@ -92,6 +93,14 @@ export const ourFileRouter = {
       assertExtension(files, MINUTE_EXTS, "Attachment");
       const session = await requirePermission("minutes", ["admin", "secretary"]);
       return { orgId: session.orgId as string, userId: session.id as string, kind: "minutes" } satisfies UploadMeta;
+    })
+    .onUploadComplete(async ({ metadata, file }) => done(metadata, file)),
+
+  lcmsDocument: f({ blob: { maxFileSize: "16MB", maxFileCount: 10, ...acl } })
+    .middleware(async ({ files }) => {
+      assertExtension(files, DOC_EXTS, "Compliance document");
+      const session = await requireLcmsPermission("lcms-documents");
+      return { orgId: session.orgId as string, userId: session.id as string, kind: "lcms" } satisfies UploadMeta;
     })
     .onUploadComplete(async ({ metadata, file }) => done(metadata, file)),
 

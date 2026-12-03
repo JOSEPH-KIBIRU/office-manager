@@ -8,6 +8,7 @@ import {
   MODULES,
   GROUP_ORDER,
   ORG_ROLES,
+  CORE_MODULE_KEYS,
   ROLE_LABELS,
   type ModuleKey,
   type OrgRole,
@@ -54,15 +55,14 @@ export default function PermissionsPage() {
 
   // Modules the platform allows this company (null = all). Platform-only modules
   // (e.g. the audit log) are controlled by the platform console only.
+  const cap = enabledModules ?? CORE_MODULE_KEYS;
   const availableModules = useMemo(
-    () => MODULES.filter((m) => !m.platformOnly && (!enabledModules || enabledModules.includes(m.key))),
-    [enabledModules]
+    () => MODULES.filter((m) => !m.platformOnly && cap.includes(m.key)),
+    [cap]
   );
 
   const planTotal = MODULES.filter((m) => !m.platformOnly).length;
-  const planIncluded = MODULES.filter(
-    (m) => !m.platformOnly && (!enabledModules || enabledModules.includes(m.key))
-  ).length;
+  const planIncluded = MODULES.filter((m) => !m.platformOnly && cap.includes(m.key)).length;
 
   const allRoles = [...ORG_ROLES, ...customRoles.map((c) => c.key)];
   const isBuiltin = (r: string) => (ORG_ROLES as string[]).includes(r);

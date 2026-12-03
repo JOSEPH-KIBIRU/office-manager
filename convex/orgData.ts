@@ -53,6 +53,21 @@ export const ORG_TABLES = [
   "chatChannels",
   "chatMessages",
   "chatReads",
+  // Legal Compliance Management System (org-scoped add-on).
+  "lcmsPeople",
+  "lcmsDepartmentRoles",
+  "lcmsDocuments",
+  "lcmsDocumentVersions",
+  "lcmsDocumentFiles",
+  "lcmsLicences",
+  "lcmsPolicies",
+  "lcmsPolicyVersions",
+  "lcmsComplianceItems",
+  "lcmsRiskAssessments",
+  "lcmsAudits",
+  "lcmsFindings",
+  "lcmsActions",
+  "lcmsEvents",
 ] as const;
 
 /** Tables without a `by_org` index — scanned and filtered in memory. */

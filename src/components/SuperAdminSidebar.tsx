@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin/superadmins", label: "Platform team", icon: "🛡️" },
   { href: "/admin/features", label: "Modules & features", icon: "🧩" },
   { href: "/admin/subscriptions", label: "Subscriptions", icon: "💰" },
+  { href: "/admin/lcms", label: "LCMS subscriptions", icon: "⚖️" },
   { href: "/admin/audit", label: "Audit trail", icon: "🕵️" },
   { href: "/admin/announcements", label: "Announcements & offers", icon: "📢" },
   { href: "/admin/enquiries", label: "Enquiries desk", icon: "📩" },

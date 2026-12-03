@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { requirePermission } from "@/lib/permissionGuard";
-import { HttpError } from "@/lib/auth";
+import { requireAuthenticatedUser, HttpError } from "@/lib/auth";
 import { handle, ok, fail } from "@/lib/api";
 import { cx, secret, api, mapConvexError } from "@/lib/convex";
 import { deleteUploadThingFiles } from "@/lib/uploadthingServer";
@@ -15,7 +15,9 @@ export const maxDuration = 60;
  */
 export async function GET() {
   return handle(async () => {
-    const session = await requirePermission("organization", ["admin", "secretary", "manager", "employee"]);
+    // Branding is readable by any authenticated member, including LCMS-only
+    // tenants that do not have the core organization module.
+    const session = await requireAuthenticatedUser();
     try {
       const org = await cx().query(api.organizations.getOrganization, {
         secret: secret(),

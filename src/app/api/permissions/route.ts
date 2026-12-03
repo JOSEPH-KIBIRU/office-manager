@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { requireUser, HttpError } from "@/lib/auth";
 import { handle, ok } from "@/lib/api";
 import { cx, secret, api, mapConvexError } from "@/lib/convex";
-import { ORG_ROLES, DEFAULT_ROLE_PERMISSIONS, type OrgRole } from "@/lib/permissions";
+import { ORG_ROLES, DEFAULT_ROLE_PERMISSIONS, CORE_MODULE_KEYS, type OrgRole } from "@/lib/permissions";
 import { recordAudit } from "@/lib/audit";
 
 /**
@@ -33,6 +33,7 @@ export async function GET() {
     const res = await readConfig(session.orgId);
 
     const enabled = res.enabledModules;
+    const cap = enabled ?? CORE_MODULE_KEYS;
     const roles = [...ORG_ROLES, ...res.customRoles.map((r) => r.key)];
     const config: Record<string, { granted: string[]; overridden: boolean }> = {};
     for (const role of roles) {
@@ -40,7 +41,7 @@ export async function GET() {
       const base = c.granted ?? (BUILTIN.has(role) ? DEFAULT_ROLE_PERMISSIONS[role as OrgRole] : []);
       // Never expose a grant for a module the platform has disabled.
       config[role] = {
-        granted: enabled ? base.filter((m) => enabled.includes(m)) : base,
+        granted: base.filter((m) => cap.includes(m)),
         overridden: c.overridden,
       };
     }
