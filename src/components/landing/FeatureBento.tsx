@@ -451,7 +451,7 @@ const features: Feature[] = [
 
 export default function FeatureBento() {
   const [showAll, setShowAll] = useState(false);
-  const shown = showAll ? features : features.slice(0, 6);
+  const shown = showAll ? features : features.slice(0, 3);
 
   return (
     <section id="features" className="relative section scroll-mt-36 overflow-hidden pt-6 sm:pt-8">
@@ -593,6 +593,8 @@ export default function FeatureBento() {
             <span>HR</span>
             <span className="hidden sm:block">•</span>
             <span>AI</span>
+            <span className="hidden sm:block">•</span>
+            <span>Compliance</span>
           </div>
         </motion.div>
       </div>

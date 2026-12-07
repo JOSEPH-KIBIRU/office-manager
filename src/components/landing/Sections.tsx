@@ -56,44 +56,36 @@ const SECTOR_INDUSTRY_LINKS: Record<string, string> = {
 
 export function LogoStrip() {
   return (
-    <section className="border-y border-white/5 py-12">
+    <section className="border-y border-white/5 py-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">
-          Built for teams across every sector in Kenya
-        </p>
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {SECTORS.map((sector) => (
-            <Link
-              key={sector.label}
-              href={SECTOR_INDUSTRY_LINKS[sector.label] ?? `/solutions/${sector.slug}`}
-              className="group flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition hover:border-indigo-400/30 hover:bg-white/[0.05]"
-            >
-              <span aria-hidden="true" className="text-xl">
-                {sector.icon}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-zinc-100 group-hover:text-white">
-                  {sector.label}
-                </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-zinc-400">
-                  {sector.note}
-                </span>
-              </span>
-            </Link>
-          ))}
-        </div>
-        <div className="mt-6 text-center">
+        <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">
+            Built for teams across every sector in Kenya
+          </p>
+          <span aria-hidden="true" className="hidden h-4 w-px bg-white/10 sm:block" />
           <Link
             href="/industries"
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-indigo-300 transition hover:text-indigo-200"
+            className="text-sm font-semibold text-indigo-300 transition hover:text-indigo-200"
           >
             Explore workflows by industry →
           </Link>
         </div>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400">
-          <span className="font-semibold uppercase tracking-wide text-zinc-400">Works with</span>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {SECTORS.map((sector) => (
+            <Link
+              key={sector.label}
+              href={SECTOR_INDUSTRY_LINKS[sector.label] ?? `/solutions/${sector.slug}`}
+              className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2 text-left transition hover:border-indigo-400/30 hover:bg-white/[0.06]"
+            >
+              <span className="block text-xs font-semibold text-zinc-200">{sector.label}</span>
+              <span className="mt-0.5 block text-[11px] text-zinc-500">{sector.note}</span>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-500">
+          <span className="font-semibold uppercase tracking-wide">Works with</span>
           {INTEGRATIONS.map((item) => (
-            <span key={item} className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
+            <span key={item} className="rounded-full border border-white/5 bg-white/[0.02] px-3 py-1">
               {item}
             </span>
           ))}

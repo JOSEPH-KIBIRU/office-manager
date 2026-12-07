@@ -50,7 +50,7 @@ export default function Hero() {
           />
           <motion.div variants={staggerItem} className="mb-5">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-sm font-medium text-zinc-200 backdrop-blur">
-              AI meeting minutes, now included
+              AI minutes included · legal compliance add-on available
             </span>
           </motion.div>
 
@@ -63,8 +63,9 @@ export default function Hero() {
           </motion.h1>
 
           <motion.p variants={staggerItem} className="mt-6 text-lg leading-relaxed text-zinc-300 drop-shadow-[0_1px_12px_rgba(0,0,0,0.75)]">
-            Payroll, leave, expenses, invoices, accounting, tasks and everyday operations — without
-            the spreadsheets and paperwork. Built for Kenyan businesses.
+            Payroll, leave, expenses, invoices, accounting, tasks and everyday operations — plus an
+            optional legal compliance workspace for obligations, policies and audits. Built for
+            Kenyan businesses.
           </motion.p>
 
           <motion.div
@@ -82,10 +83,10 @@ export default function Hero() {
 
             <motion.div whileHover={hoverScale} whileTap={tapScale}>
               <Link
-                href="#product-tour"
+                href="#lcms"
                 className="inline-flex h-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 px-7 text-base font-medium text-white backdrop-blur transition hover:bg-white/10"
               >
-                See product tour
+                Explore legal compliance
               </Link>
             </motion.div>
           </motion.div>

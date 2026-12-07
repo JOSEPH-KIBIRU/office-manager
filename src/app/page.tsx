@@ -4,6 +4,7 @@ import ProductShowcase from "@/components/ProductShowcase";
 import ContactForm from "@/components/ContactForm";
 import Hero from "@/components/landing/Hero";
 import FeatureBento from "@/components/landing/FeatureBento";
+import LegalCompliance from "@/components/landing/LegalCompliance";
 import ModuleGrid, { ALL_MODULE_NAMES } from "@/components/landing/ModuleGrid";
 import BackToTop from "@/components/landing/BackToTop";
 import { LogoStrip, ValueProps, Compliance, HowItWorks, MigrationSection, SecuritySection } from "@/components/landing/Sections";
@@ -15,9 +16,9 @@ const BASE_URL = siteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
-  title: "Office Manager | Payroll & Office Software Kenya",
+  title: "Office Manager | Payroll, Compliance & Office Software Kenya",
   description:
-    "All-in-one office management software for Kenyan SMEs: KRA-ready payroll, leave, attendance, accounting, invoicing, eTIMS and more. Request a demo.",
+    "All-in-one office management software for Kenyan SMEs: KRA-ready payroll, leave, accounting, invoicing, eTIMS, legal compliance, obligations, policies and AI-assisted document import. Request a demo.",
   keywords: [
     "office management software Kenya",
     "office management system Kenya",
@@ -42,15 +43,23 @@ export const metadata: Metadata = {
     "staff leave carry over encashment",
     "organizational chart software",
     "double entry accounting software Kenya",
+    "legal compliance management system Kenya",
+    "compliance management software Kenya",
+    "legal obligations register",
+    "policy management software Kenya",
+    "compliance audit software",
+    "regulatory compliance software Kenya",
+    "compliance risk matrix",
+    "AI policy import software",
   ],
   alternates: { canonical: `${BASE_URL}/` },
   openGraph: {
     type: "website",
     url: `${BASE_URL}/`,
     siteName: "Office Manager",
-    title: "Office Manager | Payroll & Office Software Kenya",
+    title: "Office Manager | Payroll, Compliance & Office Software Kenya",
     description:
-      "KRA-ready payroll, leave, attendance, accounting, invoicing and eTIMS for Kenyan SMEs. One secure workspace. Request a demo.",
+      "KRA-ready payroll, leave, accounting, invoicing, eTIMS and an optional legal compliance workspace for Kenyan SMEs. One secure platform. Request a demo.",
     locale: "en_KE",
     countryName: "Kenya",
     images: [
@@ -64,9 +73,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Office Manager | Payroll & Office Software Kenya",
+    title: "Office Manager | Payroll, Compliance & Office Software Kenya",
     description:
-      "KRA-ready payroll, leave, attendance, accounting, invoicing and eTIMS for Kenyan SMEs.",
+      "KRA-ready payroll, leave, accounting, invoicing, eTIMS and optional legal compliance for Kenyan SMEs.",
     images: [
       {
         url: `${BASE_URL}/opengraph-image.png`,
@@ -87,7 +96,7 @@ const jsonLd = {
       url: `${BASE_URL}/`,
       logo: `${BASE_URL}/icon-512.png`,
       description:
-        "All-in-one office management software for Kenyan businesses — payroll, leave, attendance, documents, assets, visitors, petty cash, car logs, meetings, invoicing, KRA eTIMS e-invoicing, accounting and tasks.",
+        "All-in-one office management software for Kenyan businesses — payroll, leave, attendance, documents, assets, visitors, petty cash, car logs, meetings, invoicing, KRA eTIMS e-invoicing, accounting, tasks and an optional legal compliance management system for obligations, policies, evidence, risk and audits.",
       address: { "@type": "PostalAddress", addressCountry: "KE" },
       contactPoint: {
         "@type": "ContactPoint",
@@ -113,7 +122,7 @@ const jsonLd = {
       url: `${BASE_URL}/`,
       screenshot: `${BASE_URL}/opengraph-image.png`,
       description:
-        "KRA-compliant payroll, employee leave management, attendance, document and asset registers, visitor management, petty cash, car logs, meetings, invoicing with KRA eTIMS e-invoicing, double-entry accounting and task tracking software for Kenyan businesses.",
+        "KRA-compliant payroll, employee leave management, attendance, document and asset registers, visitor management, petty cash, car logs, meetings, invoicing with KRA eTIMS e-invoicing, double-entry accounting, task tracking and an optional legal compliance management system with obligations, policies, evidence, risk assessments, audits and AI-assisted document import for Kenyan businesses.",
       publisher: { "@type": "Organization", name: "PigieCore Solutions" },
       offers: {
         "@type": "AggregateOffer",
@@ -152,6 +161,7 @@ export default function LandingPage() {
       <LogoStrip />
       <ValueProps />
       <FeatureBento />
+      <LegalCompliance />
       <ModuleGrid />
       <Compliance />
       <ProductShowcase />

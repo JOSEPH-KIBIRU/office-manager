@@ -217,7 +217,7 @@ export function SiteFooter() {
             </div>
             <p className="mt-4 text-sm leading-relaxed">
               All-in-one office management software for Kenyan businesses — payroll, leave, petty cash,
-              car logs, meetings and invoicing.
+              car logs, meetings, invoicing and an optional legal compliance workspace.
             </p>
           </div>
 
@@ -227,6 +227,11 @@ export function SiteFooter() {
               <li>
                 <Link href="/solutions" className="font-medium text-zinc-300 transition hover:text-indigo-400">
                   All solutions
+                </Link>
+              </li>
+              <li>
+                <Link href="/solutions/legal-compliance" className="font-medium text-indigo-300 transition hover:text-indigo-200">
+                  Legal compliance (LCMS)
                 </Link>
               </li>
               {SOLUTIONS.slice(0, 6).map((s) => (

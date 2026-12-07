@@ -199,6 +199,64 @@ export const MODULE_GROUPS: ModuleGroup[] = [
     ],
   },
   {
+    id: "legal-compliance",
+    title: "Legal & compliance add-on (LCMS)",
+    summary:
+      "An optional Legal Compliance Management System for obligations, policies, evidence, risk, audits, self-assessments and regulatory deadlines. Billed separately from core office modules.",
+    modules: [
+      {
+        name: "Compliance command centre",
+        description:
+          "A filtered dashboard of obligations, licences, policy reviews, red risks, open actions, evidence awaiting review, upcoming deadlines, workload and recent compliance activity.",
+      },
+      {
+        name: "Legal obligations register",
+        description:
+          "Record each legal or regulatory obligation with its legal source, jurisdiction, regulator, obligation code, applicability, control description, evidence requirement, owner, department, due date and review date.",
+      },
+      {
+        name: "Licence and permit register",
+        description:
+          "Track licences, permits, authorities, licence numbers, expiry and renewal dates, responsible owners and risk ratings, with reminders before expiry and escalation when overdue.",
+      },
+      {
+        name: "Policy register and approvals",
+        description:
+          "Manage policy metadata, versioned content, review dates and approval. Editing and approval are separated so the person who drafts a policy does not automatically publish it.",
+      },
+      {
+        name: "Compliance documents and evidence",
+        description:
+          "Store versioned compliance documents with organisation, department or restricted visibility, encrypted uploads and an authenticated file proxy. Link evidence to obligations and actions and record accept or reject decisions.",
+      },
+      {
+        name: "Risk matrix and self-assessment",
+        description:
+          "Score obligations with a configurable likelihood and impact matrix, keep a snapshot of the configuration used for each assessment, and run weighted self-assessments that turn weak answers into corrective actions.",
+      },
+      {
+        name: "Audits, findings and corrective actions",
+        description:
+          "Plan internal, external or regulatory audits, record findings by severity, assign corrective actions and track owners, priorities, due dates and evidence requirements through to closure.",
+      },
+      {
+        name: "Notification and escalation rules",
+        description:
+          "Choose who is reminded about compliance deadlines by email, SMS or in-app notification, set lead times and escalation recipients, and review a delivery log with automatic retries.",
+      },
+      {
+        name: "AI policy and obligation import",
+        description:
+          "Use AI to read policy or regulation text and draft policy fields, content or obligation suggestions for human review. AI output is never applied without approval.",
+      },
+      {
+        name: "Compliance reports and history",
+        description:
+          "Export filtered obligation, licence, policy, action, evidence, finding and audit registers, and review append-only record history for obligations, evidence, responsibilities, assessments and AI imports.",
+      },
+    ],
+  },
+  {
     id: "healthcare",
     title: "Healthcare add-on: patient consultations",
     summary:
@@ -289,8 +347,12 @@ export default function ModuleGrid() {
           </h2>
           <p className="mt-4 text-zinc-400">
             Office Manager covers the full office lifecycle: people and HR, Kenyan statutory payroll,
-            invoicing and KRA eTIMS tax filing, accounting, and day-to-day operations. No spreadsheets, no
-            paperwork, no disconnected tools.
+            invoicing and KRA eTIMS tax filing, accounting, day-to-day operations and an optional legal
+            compliance workspace. No spreadsheets, no paperwork, no disconnected tools.
+          </p>
+          <p className="mt-2 text-sm text-zinc-500">
+            Expand a group to see every feature, or use the register links above to jump straight to a
+            workflow.
           </p>
         </div>
 
@@ -299,7 +361,7 @@ export default function ModuleGrid() {
             <details
               key={group.id}
               id={group.id}
-              open={index < 2}
+              open={false}
               className="group rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4 open:bg-white/[0.03]"
             >
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">

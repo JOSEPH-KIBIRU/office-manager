@@ -115,6 +115,23 @@ export const SOLUTIONS: Solution[] = [
     ],
   },
   {
+    slug: "legal-compliance",
+    title: "Legal Compliance (LCMS)",
+    navLabel: "Compliance",
+    icon: "⚖️",
+    tagline: "Obligations, policies, evidence and audits in one workspace",
+    summary:
+      "Office Manager's optional Legal Compliance Management System gives Kenyan businesses a single register for legal and regulatory obligations, licences, policies, evidence, risk assessments, audits and corrective actions. Configure reminders and escalations, run compliance self-assessments, and use AI to draft policies or extract obligations from documents for human review. Everything stays inside your company workspace.",
+    features: [
+      "Legal obligations register with legal source, regulator, jurisdiction, owner and review dates",
+      "Licence and policy lifecycle with expiry reminders, version history and approval controls",
+      "Versioned compliance evidence with organisation, department or restricted visibility",
+      "Configurable risk matrix, self-assessments and corrective action tracking",
+      "Audits, findings, action ownership and filtered compliance reports",
+      "AI-assisted policy import and obligation extraction with mandatory human review",
+    ],
+  },
+  {
     slug: "etims",
     title: "KRA eTIMS e-Invoicing",
     navLabel: "eTIMS",

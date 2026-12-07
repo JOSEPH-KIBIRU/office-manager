@@ -68,6 +68,18 @@ export const FAQS: FaqItem[] = [
     a: "Accounts can be protected with two-factor authentication using a 6-digit authenticator app code plus single-use recovery codes. Each company workspace is fully isolated from every other, access is restricted by role, and the KRA PIN is only ever printed on internal documents, never on customer invoices.",
   },
   {
+    q: "Does Office Manager include a legal compliance management system?",
+    a: "Yes, as an optional add-on. The Legal Compliance Management System (LCMS) tracks legal and regulatory obligations, licences, policies, evidence, risk assessments, audits, findings and corrective actions in the same secure company workspace.",
+  },
+  {
+    q: "Can AI help import policies and legal obligations?",
+    a: "Yes. You can paste policy or regulation text, or choose a PDF or text document already stored in LCMS. AI drafts policy fields, content or obligation suggestions, but nothing is saved until a person reviews and approves the result.",
+  },
+  {
+    q: "Is the legal compliance add-on included in every Office Manager plan?",
+    a: "No. LCMS is an opt-in add-on, subscribed separately from the core payroll, HR, finance and operations modules. You can enable it only for the companies and users that need compliance records, and access is still controlled by role.",
+  },
+  {
     q: "Is Office Manager suitable for SMEs in Kenya?",
     a: "Absolutely. It is built for small and medium businesses across Kenya - combining payroll, petty cash, car logs, meetings and invoicing in one affordable platform.",
   },

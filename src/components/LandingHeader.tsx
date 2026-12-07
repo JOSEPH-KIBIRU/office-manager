@@ -7,6 +7,7 @@ import PublicAnnouncementBanner from "@/components/PublicAnnouncementBanner";
 
 const NAV = [
   { label: "Features", href: "#features" },
+  { label: "Compliance", href: "#lcms" },
   { label: "Modules", href: "#modules" },
   { label: "Payroll", href: "#payroll" },
   { label: "Solutions", href: "/solutions" },
@@ -53,12 +54,12 @@ export default function LandingHeader() {
               <Link
                 key={l.label}
                 href={l.href}
-                className={`rounded-lg px-3.5 py-2 text-[15px] font-medium transition ${linkCls}`}
+                className={`rounded-lg px-2.5 py-2 text-sm font-medium transition ${linkCls}`}
               >
                 {l.label}
               </Link>
             ) : (
-              <a key={l.label} href={l.href} className={`rounded-lg px-3.5 py-2 text-[15px] font-medium transition ${linkCls}`}>
+              <a key={l.label} href={l.href} className={`rounded-lg px-2.5 py-2 text-sm font-medium transition ${linkCls}`}>
                 {l.label}
               </a>
             )
@@ -68,7 +69,7 @@ export default function LandingHeader() {
         <div className="hidden items-center gap-2 lg:flex">
           <Link
             href="/login"
-            className={`rounded-lg px-4 py-2 text-[15px] font-medium transition ${
+            className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
               transparent ? "text-zinc-300 hover:bg-white/10" : "text-zinc-300 hover:bg-white/10"
             }`}
           >
