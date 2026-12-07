@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GUIDES } from "@/lib/guides";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN } from "@/lib/seoMetadata";
 
-const BASE_URL = siteUrl();
+const BASE_URL = CANONICAL_ORIGIN;
 
 export const metadata: Metadata = {
   title: "Guides & Resources for Kenyan Offices | Office Manager",

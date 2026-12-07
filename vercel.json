@@ -1,4 +1,31 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "header", "key": "x-forwarded-proto", "value": "http" }],
+      "destination": "https://officemanager.pigiecore.co.ke/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.officemanager.pigiecore.co.ke" }],
+      "destination": "https://officemanager.pigiecore.co.ke/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "office-manager-six.vercel.app" }],
+      "destination": "https://officemanager.pigiecore.co.ke/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/(.*)/",
+      "destination": "/$1",
+      "statusCode": 301
+    }
+  ],
   "crons": [
     { "path": "/api/cron/invoice-reminders", "schedule": "0 6 * * *" },
     { "path": "/api/cron/document-expiry", "schedule": "0 7 * * *" },

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getValidatedSessionUser } from "@/lib/sessionValidation";
@@ -7,6 +8,10 @@ import AnnouncementBanner from "@/components/AnnouncementBanner";
 import BackButton from "@/components/BackButton";
 import IdleSessionTimeout from "@/components/IdleSessionTimeout";
 import { ToastProvider } from "@/components/toast";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();

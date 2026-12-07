@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingHeader, MarketingFooter } from "@/components/marketing/PageShell";
 import PricingPlans from "@/components/marketing/PricingPlans";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN, pageMetadata } from "@/lib/seoMetadata";
 
-const BASE_URL = siteUrl();
+const BASE_URL = CANONICAL_ORIGIN;
 
 const INCLUDED = [
   "Secure, isolated company workspace",
@@ -63,35 +63,13 @@ const jsonLd = {
   ],
 };
 
-export const metadata: Metadata = {
-  title: "Pricing | Office Manager for Kenyan SMEs",
+export const metadata: Metadata = pageMetadata({
+  title: "Pricing — Office Manager Kenya (from KSh 3,500/mo)",
   description:
-    "Simple per-business pricing for Kenyan SMEs. Payroll, accounting, eTIMS, operations and healthcare add-ons. First month free; annual billing saves 5%.",
-  alternates: { canonical: `${BASE_URL}/pricing` },
-  openGraph: {
-    type: "website",
-    url: `${BASE_URL}/pricing`,
-    siteName: "Office Manager",
-    title: "Pricing | Office Manager for Kenyan SMEs",
-    description:
-      "Simple per-business pricing. Payroll, accounting, eTIMS, operations and healthcare add-ons. First month free.",
-    locale: "en_KE",
-    images: [
-      {
-        url: `${BASE_URL}/opengraph-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "Office Manager pricing",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Pricing | Office Manager for Kenyan SMEs",
-    description: "Simple per-business pricing. First month free. Annual billing saves 5%.",
-    images: [`${BASE_URL}/opengraph-image.png`],
-  },
-};
+    "Simple per-business pricing for Kenyan SMEs: payroll, accounting, eTIMS, operations and legal compliance. First month free; annual saves 5%.",
+  path: "/pricing",
+  imageAlt: "Office Manager pricing for Kenyan SMEs",
+});
 
 export default function PricingPage() {
   return (

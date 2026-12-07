@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy — Office Manager",
-  description: "Privacy Policy for Office Manager, the office management system.",
-};
+  description:
+    "How Office Manager collects, uses, stores and protects personal information for companies and their staff.",
+  path: "/privacy",
+  imageAlt: "Office Manager privacy policy",
+});
 
 export default function PrivacyPage() {
   return (

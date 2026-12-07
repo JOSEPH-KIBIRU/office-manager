@@ -1,13 +1,5 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
-
-/** Resolve the public origin of the current request (host-aware like sitemap). */
-async function requestOrigin(): Promise<string> {
-  const h = await headers();
-  const proto = (h.get("x-forwarded-proto") || "https").split(",")[0].trim();
-  const host = h.get("x-forwarded-host") || h.get("host") || "officemanager.pigiecore.co.ke";
-  return `${proto}://${host}`.replace(/\/$/, "");
-}
+import { CANONICAL_ORIGIN } from "@/lib/seoMetadata";
 
 /** Signed-in application areas that must never be crawled or indexed. */
 const PRIVATE_PATHS = [
@@ -80,8 +72,8 @@ const AI_CRAWLERS = [
 /** Human-facing search engines. */
 const SEARCH_CRAWLERS = ["Googlebot", "Bingbot", "DuckDuckBot", "Yahoo", "Yandex", "Baiduspider"];
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const base = await requestOrigin();
+export default function robots(): MetadataRoute.Robots {
+  const base = CANONICAL_ORIGIN;
 
   return {
     rules: [

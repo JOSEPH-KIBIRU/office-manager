@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarketingHeader, MarketingFooter } from "@/components/marketing/PageShell";
 import { INDUSTRIES, getIndustry } from "@/lib/industries";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN } from "@/lib/seoMetadata";
 
-const BASE_URL = siteUrl();
+const BASE_URL = CANONICAL_ORIGIN;
 
 export const dynamicParams = false;
 

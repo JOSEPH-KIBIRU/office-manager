@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingHeader, MarketingFooter } from "@/components/marketing/PageShell";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN } from "@/lib/seoMetadata";
 
-const BASE_URL = siteUrl();
+const BASE_URL = CANONICAL_ORIGIN;
 
 const FAQS = [
   {

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingHeader, MarketingFooter } from "@/components/marketing/PageShell";
 import { INDUSTRIES } from "@/lib/industries";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN } from "@/lib/seoMetadata";
 
-const BASE_URL = siteUrl();
+const BASE_URL = CANONICAL_ORIGIN;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -41,7 +41,7 @@ const jsonLd = {
 export const metadata: Metadata = {
   title: "Office Management Software by Industry | Office Manager",
   description:
-    "See how Kenyan retail shops, logistics operators, clinics, NGOs and professional firms use Office Manager for payroll, accounting, operations and compliance.",
+    "See how Kenyan retailers, logistics firms, clinics, NGOs and professional firms use Office Manager for payroll, accounting and operations.",
   alternates: { canonical: `${BASE_URL}/industries` },
   openGraph: {
     type: "website",

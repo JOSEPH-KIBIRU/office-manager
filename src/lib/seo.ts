@@ -1,8 +1,8 @@
 import type { Solution } from "@/lib/solutions";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN } from "@/lib/seoMetadata";
 
 export function getSolutionPageJsonLd(solution: Solution) {
-  const BASE_URL = siteUrl();
+  const BASE_URL = CANONICAL_ORIGIN;
   return {
     "@context": "https://schema.org",
     "@graph": [

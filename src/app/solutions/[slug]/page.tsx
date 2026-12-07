@@ -3,8 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SOLUTIONS, getSolution } from "@/lib/solutions";
 import { GUIDES } from "@/lib/guides";
-import { siteUrl } from "@/lib/siteUrl";
+import { pageMetadata } from "@/lib/seoMetadata";
 import { getSolutionPageJsonLd } from "@/lib/seo";
+
+const TITLE_OVERRIDES: Record<string, string> = {
+  payroll: "Payroll Software Kenya — KRA-Ready PAYE, NSSF, SHIF",
+  etims: "KRA eTIMS Invoicing — Submit & Print Control Numbers",
+  leave: "Leave Management System Kenya",
+};
 
 // static paths aren't required; every slug is validated at render time
 
@@ -17,38 +23,15 @@ export async function generateMetadata({
   const solution = getSolution(slug);
   if (!solution) return { title: "Solution not found" };
 
-  const base = siteUrl();
-  const url = `${base}/solutions/${solution.slug}`;
-  const title = `${solution.title} — Office Manager`;
-  const description = `${solution.tagline}. ${solution.features.slice(0, 2).join(". ")}.`.slice(0, 160);
+  const title = TITLE_OVERRIDES[solution.slug] ?? `${solution.title} — Office Manager`;
+  const description = `${solution.tagline}. ${solution.features.slice(0, 2).join(". ")}.`;
 
-  return {
+  return pageMetadata({
     title,
     description,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "website",
-      url,
-      siteName: "Office Manager",
-      title,
-      description,
-      locale: "en_KE",
-      images: [
-        {
-          url: `${base}/opengraph-image.png`,
-          width: 1200,
-          height: 630,
-          alt: `${solution.title} — Office Manager`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [`${base}/opengraph-image.png`],
-    },
-  };
+    path: `/solutions/${solution.slug}`,
+    imageAlt: `${solution.title} — Office Manager`,
+  });
 }
 
 export default async function SolutionPage({ params }: { params: Promise<{ slug: string }> }) {

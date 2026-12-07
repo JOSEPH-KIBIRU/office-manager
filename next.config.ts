@@ -4,6 +4,10 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 const nextConfig: NextConfig = {
   // Do not advertise the framework in response headers.
   poweredByHeader: false,
+  // Canonical URLs never end with a slash. Middleware issues the 301 so the
+  // redirect stays explicit rather than relying on a framework default.
+  trailingSlash: false,
+  skipTrailingSlashRedirect: true,
   serverExternalPackages: ["better-sqlite3", "pdfjs-dist", "xlsx"],
   outputFileTracingIncludes: {
     "/api/accounting/bank/pdf": [
@@ -18,7 +22,7 @@ const nextConfig: NextConfig = {
       {
         source: "/subprocessors",
         destination: "/security",
-        permanent: true,
+        statusCode: 301,
       },
     ];
   },

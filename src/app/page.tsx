@@ -9,16 +9,20 @@ import ModuleGrid, { ALL_MODULE_NAMES } from "@/components/landing/ModuleGrid";
 import BackToTop from "@/components/landing/BackToTop";
 import { LogoStrip, ValueProps, Compliance, HowItWorks, MigrationSection, SecuritySection } from "@/components/landing/Sections";
 import { Pricing, Faq, FinalCta, SiteFooter } from "@/components/landing/Closing";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN, pageMetadata } from "@/lib/seoMetadata";
 import { FAQS } from "@/lib/faqs";
 
-const BASE_URL = siteUrl();
+const BASE_URL = CANONICAL_ORIGIN;
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
-  title: "Office Manager | Payroll, Compliance & Office Software Kenya",
-  description:
-    "All-in-one office management software for Kenyan SMEs: KRA-ready payroll, leave, accounting, invoicing, eTIMS, legal compliance, obligations, policies and AI-assisted document import. Request a demo.",
+  ...pageMetadata({
+    title: "Office Management Software Kenya | Office Manager",
+    description:
+      "All-in-one office management software for Kenyan SMEs: payroll, leave, accounting, eTIMS, legal compliance and AI-assisted document import.",
+    path: "/",
+    imageAlt: "Office Manager — payroll, compliance and office software for Kenyan SMEs",
+  }),
   keywords: [
     "office management software Kenya",
     "office management system Kenya",
@@ -52,38 +56,6 @@ export const metadata: Metadata = {
     "compliance risk matrix",
     "AI policy import software",
   ],
-  alternates: { canonical: `${BASE_URL}/` },
-  openGraph: {
-    type: "website",
-    url: `${BASE_URL}/`,
-    siteName: "Office Manager",
-    title: "Office Manager | Payroll, Compliance & Office Software Kenya",
-    description:
-      "KRA-ready payroll, leave, accounting, invoicing, eTIMS and an optional legal compliance workspace for Kenyan SMEs. One secure platform. Request a demo.",
-    locale: "en_KE",
-    countryName: "Kenya",
-    images: [
-      {
-        url: `${BASE_URL}/opengraph-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "Office Manager — all-in-one office management for Kenyan SMEs",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Office Manager | Payroll, Compliance & Office Software Kenya",
-    description:
-      "KRA-ready payroll, leave, accounting, invoicing, eTIMS and optional legal compliance for Kenyan SMEs.",
-    images: [
-      {
-        url: `${BASE_URL}/opengraph-image.png`,
-        alt: "Office Manager — all-in-one office management for Kenyan SMEs",
-      },
-    ],
-  },
-  robots: { index: true, follow: true },
   category: "business",
 };
 

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms & Conditions — Office Manager",
-  description: "Terms and Conditions for using Office Manager, the office management system.",
-};
+  description:
+    "Terms and Conditions for using Office Manager, the office management system for Kenyan SMEs.",
+  path: "/terms",
+  imageAlt: "Office Manager terms and conditions",
+});
 
 export default function TermsPage() {
   return (

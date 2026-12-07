@@ -140,6 +140,28 @@ export async function middleware(req: NextRequest) {
   const nextRes = () => withCsp(NextResponse.next());
   const jsonRes = (body: unknown, init?: ResponseInit) => withCsp(NextResponse.json(body, init));
   const redirectRes = (url: URL) => withCsp(NextResponse.redirect(url));
+  const permanentRedirectRes = (url: URL) => withCsp(NextResponse.redirect(url, 301));
+
+  // ---- Canonical host and URL shape ----
+  // Vercel normally handles HTTP→HTTPS and host redirects before middleware, but
+  // these checks keep the policy explicit and also cover hosts that reach the
+  // application directly.
+  const canonicalHost = "officemanager.pigiecore.co.ke";
+  const requestHost = (req.headers.get("host") || "").split(":")[0].toLowerCase();
+  const forwardedProto = (req.headers.get("x-forwarded-proto") || "").split(",")[0].trim().toLowerCase();
+  const hostIsAlias = requestHost === `www.${canonicalHost}` || requestHost === "office-manager-six.vercel.app";
+  if ((forwardedProto === "http" && requestHost === canonicalHost) || hostIsAlias) {
+    const url = req.nextUrl.clone();
+    url.protocol = "https:";
+    url.host = canonicalHost;
+    return permanentRedirectRes(url);
+  }
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    const cleanPath = pathname.replace(/\/+$/, "") || "/";
+    return permanentRedirectRes(
+      new URL(`${cleanPath}${req.nextUrl.search}`, req.nextUrl.origin)
+    );
+  }
 
   const token =
     req.cookies.get(SESSION_COOKIE_NAMES[0])?.value ||

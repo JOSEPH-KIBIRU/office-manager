@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MarketingHeader, MarketingFooter } from "@/components/marketing/PageShell";
 import StatusPanel from "@/components/status/StatusPanel";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN } from "@/lib/seoMetadata";
 
-const BASE_URL = siteUrl();
+const BASE_URL = CANONICAL_ORIGIN;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -33,6 +33,7 @@ export const metadata: Metadata = {
   description:
     "Check the live status of the Office Manager web application, database and dependent services.",
   alternates: { canonical: `${BASE_URL}/status` },
+  robots: { index: false, follow: true },
   openGraph: {
     type: "website",
     url: `${BASE_URL}/status`,

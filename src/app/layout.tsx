@@ -6,12 +6,12 @@ import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import CookieConsent from "@/components/CookieConsent";
 import MotionProvider from "@/components/MotionProvider";
-import { siteUrl } from "@/lib/siteUrl";
+import { CANONICAL_ORIGIN } from "@/lib/seoMetadata";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter", preload: false });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl()),
+  metadataBase: new URL(CANONICAL_ORIGIN),
   title: "Office Manager",
   description: "Office management system — leave, car logs, petty cash, meetings and minutes",
   manifest: "/manifest.webmanifest",
@@ -44,7 +44,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-KE">
+    <html lang="en">
       <body className={`${inter.variable} font-sans antialiased`}>
         <PwaRegister />
         <PwaInstallPrompt />

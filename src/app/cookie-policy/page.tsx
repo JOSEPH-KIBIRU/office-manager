@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CookieSettingsButton from "@/components/CookieSettingsButton";
+import { pageMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Cookie Policy — Office Manager",
-  description: "How Office Manager uses cookies and similar technologies, and how to manage your choices.",
-};
+  description:
+    "How Office Manager uses cookies, local storage and similar technologies, and how you can manage your choices.",
+  path: "/cookie-policy",
+  imageAlt: "Office Manager cookie policy",
+});
 
 export default function CookiePolicyPage() {
   return (
