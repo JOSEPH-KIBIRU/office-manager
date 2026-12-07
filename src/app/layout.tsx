@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   title: "Office Manager",
   description: "Office management system — leave, car logs, petty cash, meetings and minutes",
   manifest: "/manifest.webmanifest",
+  verification: {
+    other: {
+      "msvalidate.01": "FEDFA59BC0B0FE6324205CDA6F4A81D7",
+    },
+  },
   applicationName: "Office Manager",
   appleWebApp: {
     capable: true,
