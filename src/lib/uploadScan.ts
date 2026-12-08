@@ -50,8 +50,25 @@ function scanPdf(buf: Buffer): string | null {
   // otherwise reject ordinary documents.
   const raw = buf.toString("latin1");
   const visible = raw.replace(/stream\r?\n[\s\S]*?endstream/g, "stream\nendstream");
-  if (/\/(?:JavaScript|JS|Launch|EmbeddedFile|RichMedia)\b/.test(visible)) {
+  if (/\/(?:JavaScript|JS|Launch|RichMedia)\b/.test(visible)) {
     return "PDF contains active content (scripts, embedded files or launch actions)";
+  }
+
+  const embeddedFiles = (visible.match(/\/Type\s*\/EmbeddedFile\b/g) ?? []).length;
+  if (embeddedFiles > 0) {
+    // Adobe and some camera/export tools attach a single C2PA Content
+    // Credentials manifest. It is inert JSON/JUMBF metadata, not a document
+    // attachment. Allow only that exact shape; mixed or arbitrary embedded
+    // files remain blocked.
+    const c2paOnly =
+      embeddedFiles === 1 &&
+      /\/C2PA_Manifest\b/.test(visible) &&
+      /\/Subtype\s*\/application#2Fc2pa\b/.test(visible) &&
+      raw.includes("jumb") &&
+      raw.includes("c2pa");
+    if (!c2paOnly) {
+      return "PDF contains active content (scripts, embedded files or launch actions)";
+    }
   }
   return null;
 }

@@ -35,6 +35,22 @@ describe("upload scanning", () => {
     await expect(scanUploadBytes(pdf, "document.pdf")).resolves.toEqual({ clean: true });
   });
 
+  it("accepts a PDF with a single C2PA Content Credentials manifest", async () => {
+    const pdf = Buffer.from(
+      "%PDF-1.4\n6 0 obj\n<< /Type /Catalog /AF [12 0 R] /Names << /EmbeddedFiles << /Names [(Content Credentials) 12 0 R] >> >> >>\nendobj\n11 0 obj\n<< /Type /EmbeddedFile /Subtype /application#2Fc2pa >>\nstream\njumbc2pa manifest\nendstream\nendobj\n12 0 obj\n<< /AFRelationship /C2PA_Manifest >>\nendobj\n%%EOF"
+    );
+    await expect(scanUploadBytes(pdf, "camera-export.pdf")).resolves.toEqual({ clean: true });
+  });
+
+  it("still rejects a non-C2PA embedded PDF attachment", async () => {
+    const pdf = Buffer.from(
+      "%PDF-1.4\n1 0 obj\n<< /Type /EmbeddedFile >>\nstream\npayload\nendstream\nendobj\n%%EOF"
+    );
+    const result = await scanUploadBytes(pdf, "document.pdf");
+    expect(result.clean).toBe(false);
+    expect(result.reason).toMatch(/active content/i);
+  });
+
   it("rejects executables regardless of extension", async () => {
     const exe = Buffer.from([0x4d, 0x5a, 0x90, 0x00]);
     const result = await scanUploadBytes(exe, "invoice.pdf");
