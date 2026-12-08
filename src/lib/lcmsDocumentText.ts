@@ -1,4 +1,5 @@
 import "server-only";
+import path from "node:path";
 import { cx, secret, api } from "./convex";
 import { privateUploadThingAclEnabled, signedUploadThingUrl } from "./uploadthingServer";
 import { decryptToken } from "./email/crypto";
@@ -46,9 +47,13 @@ async function pdfText(bytes: Uint8Array): Promise<string> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const task = pdfjs.getDocument({
     data: new Uint8Array(bytes),
+    useWorkerFetch: false,
     isEvalSupported: false,
-    useSystemFonts: true,
+    useSystemFonts: false,
     disableFontFace: true,
+    verbosity: 0,
+    standardFontDataUrl:
+      path.join(process.cwd(), "node_modules", "pdfjs-dist", "standard_fonts") + path.sep,
   } as never);
   const document = await task.promise;
   const pages: string[] = [];

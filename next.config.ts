@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
       "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
       "./node_modules/pdfjs-dist/standard_fonts/**",
     ],
+    // LCMS AI import reads PDFs through pdfjs-dist; the worker and standard
+    // fonts are loaded dynamically and must be traced into this function.
+    "/api/lcms/ai/extract": [
+      "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
+      "./node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs",
+      "./node_modules/pdfjs-dist/standard_fonts/**",
+    ],
   },
   async redirects() {
     return [

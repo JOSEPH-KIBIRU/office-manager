@@ -10,6 +10,8 @@ import { validateExtractBody } from "@/lib/lcmsAiInput";
 import { extractObligations, extractPolicy } from "@/lib/lcmsAi";
 import { readLcmsDocumentText } from "@/lib/lcmsDocumentText";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
