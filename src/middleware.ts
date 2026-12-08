@@ -119,19 +119,17 @@ export async function middleware(req: NextRequest) {
     "form-action 'self'",
     "frame-ancestors 'none'",
   ];
+  // A single CSP is used for every page. Next.js keeps the original document
+  // CSP during client-side navigation, so a stricter marketing/login policy
+  // would otherwise keep blocking Convex images and UploadThing ingestion after
+  // the user signs in.
   const appCsp = [
-    "img-src 'self' data: blob: https://*.convex.cloud https://*.convex.site https://uploadthing.com https://*.uploadthing.com https://*.ufs.sh https://utfs.io",
-    "connect-src 'self' https://*.convex.cloud https://*.convex.site https://*.uploadthing.com https://*.ufs.sh https://utfs.io https://*.ingest.sentry.io https://*.sentry.io",
-    "media-src 'self' blob: https://*.convex.cloud https://uploadthing.com https://*.uploadthing.com https://*.ufs.sh https://utfs.io",
-    "frame-src 'self' blob: https://*.convex.cloud",
+    "img-src 'self' data: blob: https://*.convex.cloud https://*.convex.site https://uploadthing.com https://*.uploadthing.com https://*.ingest.uploadthing.com https://*.ufs.sh https://utfs.io",
+    "connect-src 'self' https://*.convex.cloud https://*.convex.site https://*.uploadthing.com https://*.ingest.uploadthing.com https://*.ufs.sh https://utfs.io https://*.ingest.sentry.io https://*.sentry.io https://challenges.cloudflare.com",
+    "media-src 'self' blob: https://*.convex.cloud https://uploadthing.com https://*.uploadthing.com https://*.ingest.uploadthing.com https://*.ufs.sh https://utfs.io",
+    "frame-src 'self' blob: https://*.convex.cloud https://challenges.cloudflare.com",
   ];
-  const publicCsp = [
-    "img-src 'self' data: blob:",
-    "connect-src 'self' https://*.ingest.sentry.io https://*.sentry.io https://challenges.cloudflare.com",
-    "media-src 'self' blob:",
-    "frame-src 'self' blob: https://challenges.cloudflare.com",
-  ];
-  const csp = [...baseCsp, ...(isPublic ? publicCsp : appCsp)].join("; ");
+  const csp = [...baseCsp, ...appCsp].join("; ");
 
   const withCsp = (res: NextResponse) => {
     res.headers.set("Content-Security-Policy", csp);
