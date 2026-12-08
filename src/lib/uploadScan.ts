@@ -45,11 +45,13 @@ function scanExecutable(buf: Buffer): string | null {
 
 function scanPdf(buf: Buffer): string | null {
   if (!startsWithAscii(buf, "%PDF-")) return "The file is not a valid PDF";
-  const active = ["/JavaScript", "/JS", "/Launch", "/EmbeddedFile", "/RichMedia"];
-  for (const marker of active) {
-    if (buf.includes(Buffer.from(marker, "latin1"))) {
-      return "PDF contains active content (scripts, embedded files or launch actions)";
-    }
+  // Inspect PDF object syntax, not compressed stream payloads. Short markers
+  // such as "/JS" occur naturally inside compressed image/font data and would
+  // otherwise reject ordinary documents.
+  const raw = buf.toString("latin1");
+  const visible = raw.replace(/stream\r?\n[\s\S]*?endstream/g, "stream\nendstream");
+  if (/\/(?:JavaScript|JS|Launch|EmbeddedFile|RichMedia)\b/.test(visible)) {
+    return "PDF contains active content (scripts, embedded files or launch actions)";
   }
   return null;
 }
